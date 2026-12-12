@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Stardew Valley — Полная энциклопедия с админ-панелью</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', 'Quicksand', sans-serif;
+            background: linear-gradient(0deg, rgba(255, 230, 240, 0.7), rgba(195, 232, 232, 0.7)), 
+                        url('https://i.pinimg.com/originals/79/92/18/799218fb1d9a885efe395bf9d134efaf.jpg?nii=t') fixed center/cover no-repeat;
+            color: #1e3b3b;
+            scroll-behavior: smooth;
+        }
+        .container { max-width: 1400px; margin: 0 auto; padding: 0 24px; }
+        .hero {
+            background: linear-gradient(125deg, rgba(255, 182, 193, 0.85), rgba(64, 224, 208, 0.85));
+            border-radius: 0 0 60px 60px;
+            padding: 4rem 2rem;
+            text-align: center;
+            backdrop-filter: blur(4px);
+            margin-bottom: 2rem;
+        }
+        .hero h1 { font-size: 4rem; font-weight: 800; font-family: 'Quicksand', sans-serif; background: linear-gradient(135deg, #fff0f5, #c7f0f0); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .hero p { font-size: 1.3rem; color: #1f3d3d; background: rgba(255,255,245,0.7); display: inline-block; padding: 0.5rem 1.8rem; border-radius: 50px; backdrop-filter: blur(8px); margin-top: 1rem; }
+        
+        /* Админ-панель */
+        .admin-panel {
+            background: rgba(30, 30, 40, 0.9);
+            backdrop-filter: blur(12px);
+            border-radius: 48px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            color: #f0f0f0;
+            border: 1px solid #ffb7c5;
+        }
+        .admin-panel h3 { color: #ffb7c5; margin-bottom: 1rem; display: flex; align-items: center; gap: 10px; }
+        .admin-controls { display: flex; flex-wrap: wrap; gap: 15px; align-items: center; margin-bottom: 1rem; }
+        .admin-controls input, .admin-controls select, .admin-controls textarea { padding: 8px 15px; border-radius: 40px; border: none; background: #fff0f5; color: #1e3b3b; font-family: inherit; }
+        .admin-controls button { background: #f28b9c; border: none; padding: 8px 20px; border-radius: 40px; color: white; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .admin-controls button:hover { background: #c2496b; transform: scale(1.02); }
+        .admin-list { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px; max-height: 200px; overflow-y: auto; padding: 10px; background: rgba(0,0,0,0.3); border-radius: 32px; }
+        .admin-item { background: #ffeef4; color: #1e3b3b; padding: 5px 12px; border-radius: 30px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; transition: 0.1s; }
+        .admin-item:hover { background: #ffcfdf; transform: scale(0.98); }
+        .admin-item button { background: none; border: none; color: #c2496b; cursor: pointer; margin-left: 8px; font-size: 0.8rem; }
+        
+        section { margin: 3rem 0; background: rgba(255, 250, 240, 0.85); backdrop-filter: blur(6px); border-radius: 48px; padding: 2rem; box-shadow: 0 8px 28px rgba(0,0,0,0.1); }
+        .section-title { font-size: 2rem; font-weight: 700; margin-bottom: 1.8rem; border-left: 8px solid #f28b9c; padding-left: 1.2rem; background: linear-gradient(120deg, #ffb7c5, #7bcbcb); -webkit-background-clip: text; background-clip: text; color: transparent; display: inline-block; cursor: pointer; }
+        .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 1.8rem; }
+        .card { background: rgba(255, 248, 245, 0.96); border-radius: 32px; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; border: 1px solid rgba(255, 209, 220, 0.6); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 15px 25px rgba(0,0,0,0.15); }
+        .card-header { display: flex; align-items: center; gap: 15px; padding: 1rem 1.2rem; background: linear-gradient(135deg, #fff5f8, #ffeef4); border-bottom: 1px solid #ffcfdf; cursor: pointer; }
+        .card-icon { width: 55px; height: 55px; background: linear-gradient(145deg, #ffd9e4, #bbe6e6); border-radius: 30px; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; color: #b95b78; }
+        .card-header h3 { font-size: 1.4rem; color: #b94b6b; margin: 0; flex: 1; }
+        .card-header i.fa-chevron-down { transition: transform 0.3s; color: #6f9e9e; }
+        .card-header.active i.fa-chevron-down { transform: rotate(180deg); }
+        .card-content { max-height: 0; overflow: hidden; transition: max-height 0.5s cubic-bezier(0.33, 1, 0.68, 1); padding: 0 1.2rem; }
+        .card-content.show { max-height: 800px; padding: 1.2rem; }
+        .detail-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; font-size: 0.85rem; }
+        .gift-list { background: #fef3f7; border-radius: 20px; padding: 10px; margin: 12px 0; font-size: 0.8rem; }
+        .quote { font-style: italic; color: #5f8b8b; background: #fff0f3; padding: 8px 12px; border-radius: 24px; margin-top: 10px; font-size: 0.85rem; }
+        .image-slot { background: #f2e6e8; border-radius: 24px; margin-top: 12px; min-height: 120px; display: flex; align-items: center; justify-content: center; border: 2px dashed #f2a2bb; cursor: pointer; flex-direction: column; gap: 6px; }
+        .image-slot img { width: 100%; max-height: 130px; object-fit: cover; border-radius: 20px; }
+        .delete-item-btn { background: #c2496b; border: none; padding: 5px 12px; border-radius: 40px; color: white; margin-top: 10px; cursor: pointer; font-size: 0.8rem; }
+        .badge { background: #fbc4d2; padding: 4px 12px; border-radius: 50px; font-size: 0.7rem; font-weight: 600; color: #6e2c3e; display: inline-block; margin: 0.2rem; }
+        footer { background: #1f4e4ecc; backdrop-filter: blur(8px); border-radius: 40px 40px 0 0; padding: 2rem; text-align: center; color: #ffefef; margin-top: 3rem; }
+        @media (max-width: 700px) { .hero h1 { font-size: 2.2rem; } .section-title { font-size: 1.5rem; } .container { padding: 0 16px; } }
+        .image-slot img {
+    width: 100% !important;
+    height: auto !important;
+    max-height: 130px !important;
+    object-fit: cover !important;
+    border-radius: 20px !important;
+    display: block !important;
+}
+.preview-img {
+    margin: 10px 0;
+    text-align: center;
+    cursor: pointer;
+}
+.preview-img img {
+    width: 100%;
+    max-height: 150px;
+    object-fit: cover;
+    border-radius: 20px;
+    transition: transform 0.2s;
+}
+.preview-img img:hover {
+    transform: scale(1.02);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+/* Модальное окно для просмотра картинки */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.9);
+    cursor: pointer;
+}
+.modal-content {
+    margin: auto;
+    display: block;
+    max-width: 90%;
+    max-height: 90%;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+.close-modal {
+    position: absolute;
+    top: 20px;
+    right: 35px;
+    color: #fff;
+    font-size: 40px;
+    font-weight: bold;
+    cursor: pointer;
+}
+/* Стили для системы регистрации */
+.auth-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(8px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10000;
+}
+.auth-card {
+    background: linear-gradient(145deg, #fff5f8, #ffeef4);
+    border-radius: 48px;
+    padding: 2rem;
+    width: 350px;
+    text-align: center;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    border: 1px solid #ffb7c5;
+}
+.auth-card h2 {
+    color: #b94b6b;
+    margin-bottom: 1.5rem;
+    font-size: 1.8rem;
+}
+.auth-card input {
+    width: 100%;
+    padding: 12px 20px;
+    margin: 10px 0;
+    border-radius: 40px;
+    border: 1px solid #ffcfdf;
+    background: white;
+    font-family: inherit;
+}
+.auth-card button {
+    background: linear-gradient(135deg, #f28b9c, #c2496b);
+    border: none;
+    padding: 12px 30px;
+    border-radius: 40px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 10px;
+    width: 100%;
+}
+.auth-card button:hover { transform: scale(1.02); }
+.auth-card .switch-btn {
+    background: none;
+    color: #6f9e9e;
+    margin-top: 15px;
+    font-size: 0.9rem;
+}
+.user-bar {
+    background: rgba(30, 30, 40, 0.9);
+    backdrop-filter: blur(12px);
+    border-radius: 60px;
+    padding: 8px 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 15px;
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1000;
+    color: white;
+    border: 1px solid #ffb7c5;
+}
+.user-bar button {
+    background: #f28b9c;
+    border: none;
+    padding: 5px 15px;
+    border-radius: 30px;
+    color: white;
+    cursor: pointer;
+}
+.admin-badge {
+    background: #ffd966;
+    color: #6e2c3e;
+    border-radius: 20px;
+    padding: 2px 8px;
+    font-size: 0.7rem;
+    margin-left: 8px;
+}
+/* Стили для регистрации и комментариев */
+.auth-section {
+    background: rgba(255, 250, 240, 0.95);
+    border-radius: 48px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    text-align: center;
+    border: 1px solid #ffcfdf;
+}
+.auth-section h3 {
+    color: #b94b6b;
+    margin-bottom: 1rem;
+}
+.auth-form {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+}
+.auth-form input {
+    padding: 12px 20px;
+    border-radius: 40px;
+    border: 1px solid #ffcfdf;
+    background: white;
+    font-family: inherit;
+    min-width: 200px;
+}
+.auth-form button {
+    background: linear-gradient(135deg, #f28b9c, #c2496b);
+    border: none;
+    padding: 12px 25px;
+    border-radius: 40px;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+}
+.auth-form button:hover { transform: scale(1.02); }
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+.user-info span {
+    background: #fbe3ea;
+    padding: 8px 20px;
+    border-radius: 40px;
+}
+.user-info button {
+    background: #c2496b;
+    border: none;
+    padding: 8px 20px;
+    border-radius: 40px;
+    color: white;
+    cursor: pointer;
+}
+.admin-badge {
+    background: #ffd966;
+    color: #6e2c3e;
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 0.7rem;
+    margin-left: 8px;
+}
+.comments-section {
+    background: rgba(255, 250, 240, 0.95);
+    border-radius: 48px;
+    padding: 1.5rem;
+    margin-top: 2rem;
+}
+.comment-item {
+    background: #fff5f8;
+    border-radius: 24px;
+    padding: 12px 15px;
+    margin-bottom: 12px;
+    border: 1px solid #ffcfdf;
+}
+.comment-author {
+    font-weight: bold;
+    color: #c2496b;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.comment-date {
+    font-size: 0.7rem;
+    color: #8fa3a3;
+    margin-left: auto;
+}
+.comment-text {
+    margin-top: 8px;
+    color: #2c5a5a;
+}
+.comment-form {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+    flex-wrap: wrap;
+}
+.comment-form textarea {
+    flex: 1;
+    padding: 12px;
+    border-radius: 24px;
+    border: 1px solid #ffcfdf;
+    font-family: inherit;
+    resize: vertical;
+    background: white;
+}
+.comment-form button {
+    background: #7bcbcb;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 40px;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+}
+.login-msg {
+    color: #c2496b;
+    text-align: center;
+    padding: 15px;
+    background: #fff0f3;
+    border-radius: 40px;
+}
+/* Стили для печенья с предсказанием */
+.fortune-cookie {
+    background: linear-gradient(135deg, #fff5e6, #ffe0cc);
+    border-radius: 48px;
+    padding: 2rem;
+    text-align: center;
+    border: 1px solid #ffcfdf;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+}
+.fortune-icon {
+    font-size: 4rem;
+    color: #d4a56e;
+    margin-bottom: 1rem;
+}
+.fortune-text {
+    font-size: 1.3rem;
+    color: #b94b6b;
+    background: white;
+    padding: 1.5rem;
+    border-radius: 32px;
+    margin: 1rem 0;
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 500;
+    border: 1px dashed #f28b9c;
+}
+.fortune-btn {
+    background: linear-gradient(135deg, #f28b9c, #c2496b);
+    border: none;
+    padding: 12px 30px;
+    border-radius: 40px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: transform 0.2s;
+}
+.fortune-btn:hover { transform: scale(1.03); }
+.fortune-note {
+    text-align: center;
+    margin-top: 1rem;
+    color: #8fa3a3;
+    font-size: 0.85rem;
+}
+    </style>
+</head>
+<body>
+<!-- Панель пользователя -->
+<div id="userBar" class="user-bar" style="display: none;">
+    <i class="fas fa-user-circle"></i> <span id="userName"></span>
+    <button onclick="logout()"><i class="fas fa-sign-out-alt"></i> Выйти</button>
+</div>
+
+<!-- Модальное окно регистрации/входа -->
+<div id="authModal" class="auth-modal" style="display: none;">
+    <div class="auth-card">
+        <h2 id="authTitle">🌸 Вход в аккаунт</h2>
+        <input type="text" id="authLogin" placeholder="Имя пользователя">
+        <input type="password" id="authPassword" placeholder="Пароль">
+        <button id="authSubmitBtn">Войти</button>
+        <button class="switch-btn" id="switchAuthBtn">Нет аккаунта? Зарегистрироваться</button>
+    </div>
+</div>
+<div class="hero">
+    <div class="container">
+        <h1><i class="fas fa-seedling"></i> Stardew Valley<br>✨ Полная энциклопедия ✨</h1>
+        <p>Все персонажи, животные, урожай, монстры, минералы, локации, моды, деятельность, праздники и история Джоджа</p>
+    </div>
+</div>
+<!-- БЛОК РЕГИСТРАЦИИ -->
+<div class="auth-section" id="authSection">
+    <div id="authFormContainer">
+        <h3><i class="fas fa-users"></i> Присоединяйтесь к сообществу</h3>
+        <p style="margin-bottom: 15px; font-size: 0.9rem;">Зарегистрируйтесь, чтобы оставлять комментарии и делиться впечатлениями о Stardew Valley!</p>
+        <div class="auth-form">
+            <input type="text" id="regLogin" placeholder="Имя пользователя">
+            <input type="password" id="regPassword" placeholder="Пароль">
+            <button id="registerBtn"><i class="fas fa-user-plus"></i> Зарегистрироваться</button>
+            <button id="showLoginBtn">Уже есть аккаунт? Войти</button>
+        </div>
+    </div>
+    <div id="loginFormContainer" style="display:none;">
+        <h3><i class="fas fa-sign-in-alt"></i> Вход в аккаунт</h3>
+        <div class="auth-form">
+            <input type="text" id="loginLogin" placeholder="Имя пользователя">
+            <input type="password" id="loginPassword" placeholder="Пароль">
+            <button id="loginBtn"><i class="fas fa-key"></i> Войти</button>
+            <button id="showRegBtn">Нет аккаунта? Регистрация</button>
+        </div>
+    </div>
+    <div id="userInfoContainer" style="display:none;">
+        <div class="user-info">
+            <span><i class="fas fa-user-circle"></i> <span id="currentUserName"></span></span>
+            <button id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Выйти</button>
+        </div>
+    </div>
+</div>
+<div class="container">
+    <!-- АДМИН-ПАНЕЛЬ -->
+    <div class="admin-panel" id="adminPanel">
+        <h3><i class="fas fa-crown"></i> Админ-панель</h3>
+        <div class="admin-controls">
+            <input type="text" id="adminName" placeholder="Название">
+            <input type="text" id="adminIcon" placeholder="Иконка (fas fa-user)" value="fas fa-user">
+            <select id="adminCategory">
+                <option value="bachelors">Неженатые</option><option value="bachelorettes">Незамужние</option><option value="friends">Дружба</option>
+                <option value="expandedChars">Expanded</option><option value="ridgesideChars">Ridgeside</option><option value="eastScarpChars">East Scarp</option>
+                <option value="pets">Питомцы</option><option value="animals">Животные</option><option value="crops">Урожай</option><option value="forage">Дикоросы</option>
+                <option value="fish">Рыба</option><option value="minerals">Минералы</option><option value="monsters">Монстры</option><option value="locations">Локации</option>
+                <option value="mods">Моды</option><option value="activities">Деятельность</option><option value="jojaClubHistory">Джоджа/Клуб</option><option value="festivals">Праздники</option>
+                <option value="npcs">Особые NPC</option>
+            </select>
+            <textarea id="adminDesc" rows="2" cols="40" placeholder="Описание..."></textarea>
+            <input type="text" id="adminGift" placeholder="Особенности / подарки">
+            <input type="text" id="adminDetailRow" placeholder="Доп. строка (день рождения, локация)">
+            <button id="adminAddBtn"><i class="fas fa-plus"></i> Добавить</button>
+            <button id="adminSaveAllBtn"><i class="fas fa-save"></i> Сохранить всё</button>
+            <button id="adminResetBtn"><i class="fas fa-undo"></i> Сбросить</button>
+        </div>
+        <div id="adminList" class="admin-list">Выберите категорию</div>
+        <p style="font-size:12px; margin-top:10px;">💡 Кликните на объект в списке для редактирования. Фото загружаются через слоты в карточках.</p>
+    </div>
+    <!-- ТИПЫ ФЕРМ -->
+    <section>
+        <h2 class="section-title"><i class="fas fa-home"></i> Типы ферм</h2>
+        <div class="grid-cards" id="farmTypes"></div>
+    </section>
+    <!-- ПЕРСОНАЖИ -->
+    <section><h2 class="section-title"><i class="fas fa-mars"></i> Неженатые</h2><div class="grid-cards" id="bachelors"></div></section>
+    <section><h2 class="section-title"><i class="fas fa-venus"></i> Незамужние</h2><div class="grid-cards" id="bachelorettes"></div></section>
+    <section><h2 class="section-title"><i class="fas fa-handshake"></i> Дружба и особые жители</h2><div class="grid-cards" id="friends"></div></section>
+    <!-- ОСОБЫЕ NPC -->
+<section><h2 class="section-title"><i class="fas fa-star-of-life"></i> Особые NPC</h2><div class="grid-cards" id="npcs"></div></section>
+    <section><h2 class="section-title"><i class="fas fa-expand-alt"></i> Stardew Valley Expanded</h2><div class="grid-cards" id="expandedChars"></div></section>
+    <section><h2 class="section-title"><i class="fas fa-mountain"></i> Ridgeside Village</h2><div class="grid-cards" id="ridgesideChars"></div></section>
+    <section><h2 class="section-title"><i class="fas fa-map"></i> East Scarp</h2><div class="grid-cards" id="eastScarpChars"></div></section>
+    
+    <!-- ПИТОМЦЫ -->
+    <section><h2 class="section-title"><i class="fas fa-heart"></i> Питомцы</h2><div class="grid-cards" id="pets"></div></section>
+    
+    <!-- ЖИВОТНЫЕ -->
+    <section><h2 class="section-title"><i class="fas fa-paw"></i> Животные на ферме</h2><div class="grid-cards" id="animals"></div></section>
+
+    <!-- УРОЖАЙ -->
+    <section><h2 class="section-title"><i class="fas fa-apple-alt"></i> Культуры</h2><div class="grid-cards" id="crops"></div></section>
+
+    <!-- ДИКОРОСЫ -->
+    <section><h2 class="section-title"><i class="fas fa-mushroom"></i> Дикоросы</h2><div class="grid-cards" id="forage"></div></section>
+
+    <!-- РЫБА -->
+    <section><h2 class="section-title"><i class="fas fa-fish"></i> Рыба</h2><div class="grid-cards" id="fish"></div></section>
+
+    <!-- МИНЕРАЛЫ -->
+    <section><h2 class="section-title"><i class="fas fa-gem"></i> Все минералы</h2><div class="grid-cards" id="minerals"></div></section>
+
+    <!-- МОНСТРЫ -->
+    <section><h2 class="section-title"><i class="fas fa-dragon"></i> Все монстры</h2><div class="grid-cards" id="monsters"></div></section>
+
+    <!-- ЛОКАЦИИ -->
+    <section><h2 class="section-title"><i class="fas fa-map-marked-alt"></i> Все локации</h2><div class="grid-cards" id="locations"></div></section>
+
+    <!-- МОДЫ -->
+    <section><h2 class="section-title"><i class="fas fa-code-branch"></i> Моды</h2><div class="grid-cards" id="mods"></div></section>
+
+    <!-- НОВЫЕ РАЗДЕЛЫ -->
+    <!-- ВИДЫ ДЕЯТЕЛЬНОСТИ -->
+    <section><h2 class="section-title"><i class="fas fa-clipboard-list"></i> Чем можно заниматься в долине</h2><div class="grid-cards" id="activities"></div></section>
+
+    <!-- ИСТОРИЯ ДЖОДЖА И КЛУБА + ВЫБОР -->
+    <section><h2 class="section-title"><i class="fas fa-building"></i> История Джоджа и Клуба</h2><div class="grid-cards" id="jojaClubHistory"></div></section>
+
+    <!-- ПРАЗДНИКИ -->
+    <section><h2 class="section-title"><i class="fas fa-calendar-day"></i> Все праздники Stardew Valley</h2><div class="grid-cards" id="festivals"></div></section>
+</div>
+<!-- БЛОК КОММЕНТАРИЕВ -->
+<div class="comments-section">
+    <h3><i class="fas fa-comments"></i> Комментарии посетителей</h3>
+    <div id="commentsList"></div>
+    <div id="commentFormArea" style="display:none;">
+        <div class="comment-form">
+            <textarea id="commentText" rows="2" placeholder="Поделитесь своим мнением о Stardew Valley..."></textarea>
+            <button id="submitCommentBtn"><i class="fas fa-paper-plane"></i> Отправить</button>
+        </div>
+    </div>
+    <div id="commentLoginMsg" class="login-msg" style="display:none;">
+        <i class="fas fa-lock"></i> Пожалуйста, <strong>зарегистрируйтесь или войдите</strong>, чтобы оставить комментарий
+    </div>
+</div>
+    <!-- СЕКРЕТЫ И ПАСХАЛКИ -->
+    <section>
+        <h2 class="section-title"><i class="fas fa-mask"></i> Секреты и пасхалки Stardew Valley</h2>
+        <div class="grid-cards" id="secrets"></div>
+    </section>
+
+    <!-- ПЕЧЕНЬЕ С ПРЕДСКАЗАНИЕМ (Случайные советы) -->
+    <section>
+        <h2 class="section-title"><i class="fas fa-cookie-bite"></i> Печенье с предсказанием</h2>
+        <div class="fortune-cookie">
+            <div class="fortune-icon"><i class="fas fa-cookie"></i></div>
+            <div class="fortune-text" id="fortuneText">Нажмите на печенье, чтобы получить совет!</div>
+            <button class="fortune-btn" onclick="getRandomFortune()"><i class="fas fa-hand-pointer"></i> Получить совет</button>
+        </div>
+        <div class="fortune-note">✨ Совет от опытных фермеров ✨</div>
+    </section>
+
+    <!-- ДОСТИЖЕНИЯ -->
+    <section>
+        <h2 class="section-title"><i class="fas fa-trophy"></i> Достижения Stardew Valley</h2>
+        <div class="grid-cards" id="achievements"></div>
+    </section>
+<footer>
+    <div class="container">
+        <i class="fas fa-heart" style="color:#ffb7c5;"></i> Stardew Valley — полный гид. Нажмите на блок, чтобы развернуть, и на слот для фото — чтобы добавить свой скриншот!
+    </div>
+</footer>
+
+<script>
+    let dataStore = {
+     
+        bachelors: [
+            { icon: "fas fa-futbol", name: "Алекс", detailRow: "🎂 Лето 13 | 🏠 Речной проезд",img:"https://static.wikia.nocookie.net/stardewvalley/images/b/bc/Алекс.png/revision/latest?cb=20180401204032&path-prefix=ru", desc: "Спортивный парень, мечтает стать игроком в гридбол.", gift: "Любит: Полный завтрак, радужный осколок" },
+            { icon: "fas fa-frog", name: "Себастиан", detailRow: "🎂 Зима 10 | 🏠 Подвал Робин",img:"https://static.wikia.nocookie.net/stardewvalley/images/e/e7/Себастиан.png/revision/latest?cb=20180416103341&path-prefix=ru", desc: "Загадочный программист, любит дождь.", gift: "Любит: Замороженная слеза, сашими, обсидиан" },
+            { icon: "fas fa-guitar", name: "Сэм", detailRow: "🎂 Лето 17 | 🏠 Дом Джоди",img:"https://static.wikia.nocookie.net/stardewvalley/images/3/35/Сэм.png/revision/latest?cb=20180416082445&path-prefix=ru", desc: "Энергичный парень, играет на гитаре.", gift: "Любит: Панкейки, кленовый сироп, пицца" },
+            { icon: "fas fa-stethoscope", name: "Харви", detailRow: "🎂 Зима 14 | 🏠 Клиника",img:"https://static.wikia.nocookie.net/stardewvalley/images/3/31/Харви.png/revision/latest?cb=20180408070107&path-prefix=ru", desc: "Врач, увлекается авиацией.", gift: "Любит: Кофе, маринованные овощи" },
+            { icon: "fas fa-beer", name: "Шейн", detailRow: "🎂 Весна 20 | 🏠 Ранчо Марни",img:"https://static.wikia.nocookie.net/stardewvalley/images/0/0b/Шейн.png/revision/latest?cb=20180416113839&path-prefix=ru", desc: "Угрюмый работник ДжоджаМарт, любит цыплят.", gift: "Любит: Пиво, перец, пицца" },
+            { icon: "fas fa-feather-alt", name: "Эллиот", detailRow: "🎂 Осень 5 | 🏠 Хижина на пляже", img:"https://static.wikia.nocookie.net/stardewvalley/images/6/6d/Эллиот.png/revision/latest?cb=20180404070129&path-prefix=ru",desc: "Романтичный писатель.", gift: "Любит: Гранат, лобстер, перо" }
+        ],
+        bachelorettes: [
+            { icon: "fas fa-user-astronaut", name: "Абигейл", detailRow: "🎂 Осень 13 | 🏠 Магазин Пьера",img:"https://static.wikia.nocookie.net/stardewvalley/images/7/73/Абигейл.png/revision/latest?cb=20180401151027&path-prefix=ru", desc: "Искательница приключений.", gift: "Любит: Аметист, тыква, шоколадный пудинг" },
+            { icon: "fas fa-feather-alt", name: "Лея", detailRow: "🎂 Зима 23 | 🏡 Лесная хижина",img:"https://static.wikia.nocookie.net/stardewvalley/images/3/30/Лея.png/revision/latest?cb=20180408143846&path-prefix=ru", desc: "Художница, любит скульптуры и природу.", gift: "Любит: Вино, козий сыр, маки, салат" },
+            { icon: "fas fa-microchip", name: "Мару", detailRow: "🎂 Лето 10 | 🏠 Дом Деметриуса",img:"https://static.wikia.nocookie.net/stardewvalley/images/b/b7/Мару.png/revision/latest?cb=20180413080937&path-prefix=ru", desc: "Талантливый инженер.", gift: "Любит: Батарейки, золотые слитки, клубника" },
+            { icon: "fas fa-chalkboard-user", name: "Пенни", detailRow: "🎂 Осень 2 | 🏠 Трейлер Пэм",img:"https://stardewvalleywiki.com/mediawiki/images/a/ab/Penny.png",desc: "Скромная учительница.", gift: "Любит: Маки, изумруд, коренья" },
+            { icon: "fas fa-camera", name: "Хэйли", detailRow: "🎂 Весна 14 | 🏠 Дом Эмили",img:"https://stardewvalleywiki.com/mediawiki/images/1/1b/Haley.png", desc: "Любит моду и фотографию.", gift: "Любит: Кокос, подсолнух, фруктовый салат" },
+            { icon: "fas fa-gem", name: "Эмили", detailRow: "🎂 Зима 27 | 🏠 Салон Стомпы",img:"https://stardewvalleywiki.com/mediawiki/images/2/28/Emily.png" ,desc: "Эксцентричная девушка.", gift: "Любит: Ткань, изумруд, рубин, шерсть" }
+        ],
+                farmTypes: [
+            { icon: "fas fa-tractor", name: "🌾 Стандартная ферма", img:"https://static.wikia.nocookie.net/stardewvalley/images/6/6f/Standard_Farm_thumb.png/revision/latest?cb=20161111035115&path-prefix=ru",desc: "Простой и просторный участок. Большая часть земли доступна для возделывания. Идеально подходит для выращивания культур и животных.", detailRow: "🎯 Навык: Фермерство | Пахотных клеток: 3427" },
+            { icon: "fas fa-water", name: "🏞️ Ферма на реке",img:"https://stardewvalleywiki.com/mediawiki/images/thumb/a/ad/Riverlands_Farm.png/200px-Riverlands_Farm.png" ,desc: "Ваш участок разделен на несколько островков. Рыба здесь клюет куда чаще, чем обычно. В начале игры имеется коптильня.", detailRow: "🎯 Навык: Рыбная ловля | Пахотных клеток: 1578" },
+            { icon: "fas fa-tree", name: "🌲 Лесная ферма", img:"https://stardewvalleywiki.com/mediawiki/images/thumb/6/64/Forest_Farm.png/200px-Forest_Farm.png",desc: "Лес ограничивает пространство. С другой стороны, все богатства леса будут у вашего порога. Появляются дикоросы и твёрдая древесина.", detailRow: "🎯 Навык: Собирательство | Пахотных клеток: 1413" },
+            { icon: "fas fa-mountain", name: "⛰️ Горная ферма", img:"https://stardewvalleywiki.com/mediawiki/images/thumb/4/40/Hilltop_Farm.png/200px-Hilltop_Farm.png",desc: "Каменистая почва и изгибы реки ограничивают возможности. Зато есть карьер с рудой и жеодами.", detailRow: "🎯 Навык: Горное дело | Пахотных клеток: 1648" },
+            { icon: "fas fa-skull-crossbones", name: "🌙 Ферма в глуши",img:"https://stardewvalleywiki.com/mediawiki/images/thumb/f/fd/Wilderness_Farm.png/200px-Wilderness_Farm.png", desc: "Здесь полно хорошей земли, но берегитесь — по ночам здесь появляются чудовища. Голем из глуши — уникальный монстр.", detailRow: "🎯 Навык: Боевые навыки | Пахотных клеток: 2131" },
+            { icon: "fas fa-users", name: "🪶 Ферма «Четыре угла»",img:"https://stardewvalleywiki.com/mediawiki/images/thumb/c/c5/Four_Corners_Farm.png/200px-Four_Corners_Farm.png", desc: "Земля разделена на 4 части, каждая со своими особенностями. Прекрасно подходит для компании! Сочетает преимущества четырёх карт.", detailRow: "🎯 Навык: Совместная игра | Пахотных клеток: 2952" },
+            { icon: "fas fa-umbrella-beach", name: "🏖️ Пляжная ферма",img:"https://stardewvalleywiki.com/mediawiki/images/thumb/d/d9/Beach_Farm.png/200px-Beach_Farm.png", desc: "Хорошо подходит для собирательства и рыбалки. Иногда на берег выносит ящики. Спринклеры не работают на песке.", detailRow: "🎯 Навык: Собирательство / Рыбалка | Пахотных клеток: 2700" },
+            { icon: "fas fa-dove", name: "🌿 Луговая ферма",img:"https://stardewvalleywiki.com/mediawiki/images/thumb/0/0e/Meadowlands_Farm.png/200px-Meadowlands_Farm.png.", desc: "Много урожая на ней не вырастишь, но животным понравится свежая голубая трава. В начале игры имеются две курочки и птичник.", detailRow: "🎯 Навык: Фермерство | Пахотных клеток: 2066" }
+        ],
+        friends: [
+            { icon: "fas fa-fish", name: "Вилли",img:"https://static.wikia.nocookie.net/stardewvalley/images/1/12/Вилли.png/revision/latest?cb=20180416115712&path-prefix=ru", desc: "Рыбак, после починки клуба и корабля управляет кораблём в пути на имбирный остров.", gift: "Любит: Мёд, угорь, картофель" },
+            { icon: "fas fa-hat-wizard", name: "Волшебник",detailRow: "🎂 Зима 17 | Лес, башня волшебника",img: "https://static.wikia.nocookie.net/stardewvalley/images/8/8a/Волшебник.png/revision/latest?cb=20180408114200&path-prefix=ru",desc: "Таинственный маг", gift: "Любит: Радужный осколок, коренья, эссенция пустоты" },
+            { icon: "fas fa-ghost", name: "Кробус",detailRow: "🎂 Зима 1 | Канализация",img:"https://static.wikia.nocookie.net/stardewvalley/images/b/bd/Кробус.png/revision/latest?cb=20210701112235&path-prefix=ru", desc: "Добрый монстр в канализации", gift: "Любит: Алмаз, яйцо пустоты, тыква" },
+            { icon: "fas fa-feather", name: "Лео", img:"https://static.wikia.nocookie.net/stardewvalley/images/f/f0/Лео.png/revision/latest?cb=20201226071456&path-prefix=ru",detailRow: "🎂 Лето 26 | Имбирный остров", desc: "Мальчик, выросший с птицами.", gift: "Любит: Манго, пои, страусиное яйцо" },
+            { icon: "fas fa-tree", name: "Винсент",detailRow: "🎂 Весна 10 | Ивовый переулок",img:"https://static.wikia.nocookie.net/stardewvalley/images/e/e7/Винсент.png/revision/latest?cb=20180416120039&path-prefix=ru" ,desc:"Он ещё ребенок, и его можно часто найти играющим с Джас. Он восхищается своим братом и хочет вырасти таким же.Винсент живёт вместе со своей матерью Джоди и его братом Сэмом в красивом голубом доме. Его отец Кент находится на службе, но в начале второго года возвращается домой. Винсент проводит много времени с подругой Джас, которая близка ему по возрасту. Пенни время от времени занимается с Винсентом и Джас в музее, так как школы в городе нет."},
+            { icon: "fas fa-landmark", name: "Льюис",detailRow: "🎂 Весна 7 | Усадьба мэра",img:"https://static.wikia.nocookie.net/stardewvalley/images/0/02/Льюис.png/revision/latest?cb=20180410054555&path-prefix=ru", desc: "Мэр Города Пеликан. Вместе с Робин он приветствует игрока, когда тот приезжает в долину, и рассказывает про жизнь на ферме." },
+            { icon: "fas fa-seedling", name: "Линус",detailRow: "🎂 Зима 3 | 🏠 Палатка ",img:"https://static.wikia.nocookie.net/stardewvalley/images/4/42/Линус_03.png/revision/latest?cb=20180410063957&path-prefix=ru", desc: "Местный отшельник, который обитает в горах к северу от города Пеликан, неподалеку от Столярной мастерской. Линус сторонится людей и опасается незнакомцев." ,gift: "Любит: Батат, кокос, плод кактуса"},
+            { icon: "fas fa-home", name: "Кэролайн",detailRow: "🎂 Зима 7 | 🏠 Магазин Пьера ",img:"https://static.wikia.nocookie.net/stardewvalley/images/f/f7/Кэролайн.png/revision/latest?cb=20180402070016&path-prefix=ru",desc: "Домохозяйка. Живёт в магазине вместе с мужем Пьером и дочерью Абигейл." },
+            { icon: "fas fa-child", name: "Джас", detailRow: "🎂 Лето 4 | 🏠 Ранчо Марни", img: "https://static.wikia.nocookie.net/stardewvalley/images/a/a5/Джас.png/revision/latest?cb=20180408071907&path-prefix=ru", desc: "Ребёнок, живёт с тётей Марни и крёстным Шейном. Любит играть с куклами.", gift: "Любит: Розовый торт, сказочная роза, древняя кукла, странная кукла" },
+            { icon: "fas fa-store", name: "Пьер", detailRow: "🎂 Весна 26 | 🏠 Магазин Пьера", img: "https://static.wikia.nocookie.net/stardewvalley/images/2/24/Пьер.png/revision/latest?cb=20180416073209&path-prefix=ru", desc: "Владелец магазина. Муж Кэролайн, отец Абигейл.", gift: "Любит: Жареный кальмар, каталог цен, радужный осколок" },
+            { icon: "fas fa-female", name: "Джоди", detailRow: "🎂 Осень 11 | 🏠 Ивовый переулок, д.1", img: "https://static.wikia.nocookie.net/stardewvalley/images/b/b5/Джоди.png/revision/latest?cb=20180408092950&path-prefix=ru", desc: "Мать Сэма и Винсента. Ждёт мужа Кента с войны.", gift: "Любит: Окунь с хрустящей корочкой, баклажаны с пармезаном, шоколадный торт" },
+            { icon: "fas fa-wheelchair", name: "Джордж", detailRow: "🎂 Осень 24 | 🏠 Речной проезд, д.1", img: "https://static.wikia.nocookie.net/stardewvalley/images/b/b7/Джордж.png/revision/latest?cb=20180404171408&path-prefix=ru", desc: "Ворчливый старик в инвалидной коляске. Дед Алекса.", gift: "Любит: Лук-порей, жареные грибы, радужный осколок" },
+            { icon: "fas fa-hammer", name: "Клинт", detailRow: "🎂 Зима 26 | 🏠 Кузница", img: "https://static.wikia.nocookie.net/stardewvalley/images/d/d0/Клинт.png/revision/latest?cb=20180402130113&path-prefix=ru", desc: "Кузнец. Влюблён в Эмили, но стесняется.", gift: "Любит: Изумруд, рубин, аметист, золотой слиток, омнижеода" },
+            { icon: "fas fa-horse", name: "Марни", detailRow: "🎂 Осень 18 | 🏠 Ранчо Марни", img: "https://static.wikia.nocookie.net/stardewvalley/images/7/7b/Марни.png/revision/latest?cb=20180412165239&path-prefix=ru", desc: "Владелица ранчо. Тётя Джас и Шейна. Тайно встречается с мэром Льюисом.", gift: "Любит: Алмаз, розовый торт, тыквенный пирог, обед фермера" },
+            { icon: "fas fa-bus", name: "Пэм", detailRow: "🎂 Весна 18 | 🏠 Фургон", img: "https://static.wikia.nocookie.net/stardewvalley/images/7/79/Пэм.png/revision/latest?cb=20180413155919&path-prefix=ru", desc: "Водитель автобуса. Мать Пенни. Часто бывает в салуне.", gift: "Любит: Пиво, пастернак, глазированный батат, плод кактуса" },
+            { icon: "fas fa-sun", name: "Сэнди", detailRow: "🎂 Осень 15 | 🏠 Оазис, Пустыня Калико", img: "https://static.wikia.nocookie.net/stardewvalley/images/2/2a/Сэнди.png/revision/latest?cb=20180416084926&path-prefix=ru", desc: "Владелица магазина в пустыне. Друг Эмили.", gift: "Любит: Крокус, нарцисс, душистый горошек, манговый клейкий рис" },
+            { icon: "fas fa-user-shield", name: "Кент", detailRow: "🎂 Весна 4 | 🏠 Ивовый переулок, д.1", img: "https://static.wikia.nocookie.net/stardewvalley/images/3/39/Кент.png/revision/latest?cb=20180408113523&path-prefix=ru", desc: "Вернулся с войны весной 2-го года. Страдает ПТСР.", gift: "Любит: Жареный фундук, ризотто с папоротником, радужный осколок" },
+            { icon: "fas fa-flask", name: "Деметриус", detailRow: "🎂 Лето 19 | Дом Робин", img: "https://static.wikia.nocookie.net/stardewvalley/images/b/bb/Деметриус.png/revision/latest?cb=20180403130924&path-prefix=ru", desc: "Учёный-биолог. Муж Робин, отец Мару.", gift: "Любит: Мороженое, клубника, радужный осколок" },
+           { icon: "fas fa-fire", name: "Дварф", detailRow: "🎂 Лето 22 | Шахта, уровень 20", img: "https://static.wikia.nocookie.net/stardewvalley/images/3/3c/Дварф.png/revision/latest?cb=20180404054416&path-prefix=ru", desc: "Последний представитель расы дварфов. Продаёт редкие предметы в шахтах. Понимает игрока после сбора всех 4 свитков дварфов.", gift: "Любит: Опал, изумруд, рубин, омнижеода, радужный осколок" },
+            { icon: "fas fa-leaf", name: "Эвелин", detailRow: "🎂 Зима 20 | 🏠 Речной проезд, д.1", img: "https://static.wikia.nocookie.net/stardewvalley/images/e/e1/Эвелин.png/revision/latest?cb=20180404115836&path-prefix=ru", desc: "Добрая бабушка. Жена Джорджа, бабушка Алекса.", gift: "Любит: Тюльпан, свёкла, шоколадный торт, алмаз" },
+             { icon: "fas fa-tools", name: "Робин",detailRow: "🎂 Осень 21 | 🏠 Столярная мастерская ", img:"https://static.wikia.nocookie.net/stardewvalley/images/9/99/Робин.png/revision/latest?cb=20180416074507&path-prefix=ru", desc: "Одна из жительниц города Пеликан, живущая вместе с мужем Деметриусом, дочерью Мару и сыном Себастианом в горах. В их доме обустроена столярная мастерская, а сама Робин является городским плотником", gift: "Любит: Спаггети, персикБ секрет дровосека" },
+        ],
+
+npcs: [
+                { icon: "fas fa-tree", name: "Джунимо", img:"https://static.wikia.nocookie.net/stardewvalley/images/f/f4/Джунимо.png/revision/latest?cb=20180419093838&path-prefix=ru",desc: "Лесные духи. Помогают восстанавливать Клуб." },
+         { icon: "fas fa-frog", name: "Ведьма",img:"https://static.wikia.nocookie.net/stardewvalley/images/0/00/Ведьма_0.png/revision/latest?cb=20240526174729&path-prefix=ru", desc: "Бывшая жена волшебника. Пролетает над фермой по ночам. Может оставить яйцо пустоты." },
+    { icon: "fas fa-dog", name: "Дасти",img:"https://static.wikia.nocookie.net/stardewvalley/images/0/0e/Дасти2.png/revision/latest?cb=20210227121448&path-prefix=ru", desc: "Пёс, который живёт в конуре между домом Алекса и салуном. Показывает только глаза." },
+    { icon: "fas fa-bear", name: "Мусорный медведь",img:"https://static.wikia.nocookie.net/stardewvalley/images/0/0d/Мусорный_медведь.png/revision/latest?cb=20200105112733&path-prefix=ru", desc: "Появляется в лесу на 3-й год. Просит еду, после убирает мусор." },
+            { icon: "fas fa-dove", name: "Пташка",img:"https://static.wikia.nocookie.net/stardewvalley/images/0/0f/Пташка.png/revision/latest?cb=20210115113307&path-prefix=ru", desc: "Вдова пирата. Квест «Жена пирата»." },
+            { icon: "fas fa-key", name: "Мистер Ки", img:"https://static.wikia.nocookie.net/stardewvalley/images/5/56/Мистер_Ки_01.png/revision/latest?cb=20191015171632&path-prefix=ru",desc: "Таинственная фигура в казино. Даёт задания «Ки»." },
+            { icon: "fas fa-book", name: "Гюнтер", img:"https://static.wikia.nocookie.net/stardewvalley/images/4/46/Гюнтер.png/revision/latest?cb=20180405054954&path-prefix=ru",desc: "Смотритель музея." },
+            { icon: "fas fa-ghost", name: "Дедушка",img:"https://static.wikia.nocookie.net/stardewvalley/images/4/4e/Дедушка.png/revision/latest?cb=20240603014511&path-prefix=ru", desc: "Первый персонаж, с которым вы знакомитесь в игре. Вы читаете письмо, которое получили от дедушки и узнаёте, что он завещал вам ферму, находящуюся в Долине Стардью, на которую вы и переедете в последствии.Оценивает ферму в конце 2-го года." },
+            { icon: "fas fa-mask", name: "Приспешник", img:"https://static.wikia.nocookie.net/stardewvalley/images/2/29/Приспешник.png/revision/latest?cb=20180407060745&path-prefix=ru",desc: "Гоблин у хижины ведьмы. Любит майонез пустоты." },
+            { icon: "fas fa-trophy", name: "Гил", img:"https://static.wikia.nocookie.net/stardewvalley/images/3/3f/Гил.png/revision/latest?cb=20210603110336&path-prefix=ru",desc: "Сидит в Гильдии искателей. Награждает за убийства монстров." },
+            { icon: "fas fa-user-graduate", name: "Профессор Улиткинс",img:"https://static.wikia.nocookie.net/stardewvalley/images/6/68/Профессор_Улиткинс.png/revision/latest?cb=20201225111732&path-prefix=ru" ,desc: "Полевой офис на Имбирном острове. Носит очки, собирает кости.", gift: "Принимает окаменелости" },
+    ],
+
+      expandedChars:[
+            { icon: "fas fa-user-tie", name: "Виктор",img:"https://static.wikia.nocookie.net/stardew-valley-expanded/images/9/90/Victor.png/revision/latest?cb=20231013131900", desc: "Виктор живет со своей матерью Оливией. Они оба переехали в Пеликан-Таун после того, как Оливия уволилась из JojaCo. Виктор недавно с отличием окончил престижный университет по специальности «инженерное дело». Он не знает, чем хочет заниматься в жизни, но хочет найти работу, которая сделает его счастливым, а не богатым. Большую часть дня он проводит в музее, в парке, любуясь океаном, играя в аркадные игры и читая книги." },
+            { icon: "fas fa-user", name: "Клэр",img:"https://static.wikia.nocookie.net/stardew-valley-expanded/images/e/e5/Claire.png/revision/latest?cb=20210503175759", desc: "Клэр живет в сельской местности недалеко от Пеликан-Тауна и ездит на автобусе на работу в супермаркет JojaMart, где работает кассиром. Поначалу Клэр тихая и сдержанная, но у нее большие планы на жизнь, не связанную с розничной торговлей. Она любит читать, танцевать и смотреть фильмы. Клэр — одна из возможных спутниц жизни в дополнении Stardew Valley ExpandedЕсли Общественный центр достроен и кинотеатр открыт, Клэр работает в нем кассиром.", gift: "Любит: Зелёный чай, абрикос." },
+            { icon: "fas fa-user", name: "Мартин", desc: "Работник ДжоджаМарт." },
+            { icon: "fas fa-user", name: "Оливия",img:"https://static.wikia.nocookie.net/stardew-valley-expanded/images/f/f3/Olivia.png/revision/latest?cb=20210503180108", desc: "Оливия живет в доме рядом с магазином Пьера со своим сыном Виктором. Их семья богата и раньше жила в городе Зузу, но переехала в Стардью-Вэлли, чтобы выйти на пенсию. Оливия работала менеджером по бухгалтерскому учету в компании Joja и сколотила целое состояние на фондовом рынке. Она целыми днями ест изысканные блюда, потягивает дорогое вино, гуляет по Пеликан-Тауну, заходит в салун и судит обо всех остальных. Она дружит с Кэролайн, Пьером и Джоди. Она может угостить игрока вином, если он с ней заговорит, когда она станет его девушкой" },
+            { icon: "fas fa-user", name: "Энди",img:"https://static.wikia.nocookie.net/stardew-valley-expanded/images/f/fd/Andy.png/revision/latest?cb=20210503180633", desc: "Энди — владелец фермы «Фэйрхейвен» в лесу Синдерсэп. Он не ладит ни с соседями, ни с Льюисом. Он никогда не был женат и в основном вёл уединённый образ жизни. Он полностью полагается на Джоджу, покупая все семена, товары и продукты в их магазине. Он дружит с Моррисом и Джорджем. Его хобби — собирать грибы в лесу, выпивать, заниматься сельским хозяйством и читать отрывки из своего религиозного текста о Йобе." },
+            { icon: "fas fa-user", name: "Морган",img:"https://static.wikia.nocookie.net/stardew-valley-expanded/images/5/51/Morgan-Portrait.png/revision/latest?cb=20251012044643", desc: "Морган — ребёнок с магическими способностями, который появляется в игре на третьем году обучения в качестве ученика Магнуса. Игрок должен получить 3 сердца за Волшебника." }
+        ],
+
+        ridgesideChars: [
+            { icon: "fas fa-user-tie", name: "Ленни",img:"https://static.wikia.nocookie.net/ridgeside/images/9/95/Lenny.png/revision/latest?cb=20230324184103", desc: "Ленни — жительница Риджсайд-Виллидж, которая является главным администратором города. Несмотря на то, что она довольно легкомысленная и некоторые даже называют её «незрелой», она серьёзно относится к своей работе и делает всё возможное, чтобы жители были довольны.", gift: "Любит: Клубнику, голубику, вино" },
+            { icon: "fas fa-user", name: "Мэдди",img:"https://static.wikia.nocookie.net/ridgeside/images/f/f2/Maddie.png/revision/latest?cb=20210830082344", desc: "Мэдди — жительница Риджсайдской деревни. Она кажется очень серьёзной, и её легко вывести из себя. Однако это скорее защитный механизм, на самом деле она очень милая и любит всё милое.", gift: "Любит: Радужный осколок" },
+            { icon: "fas fa-user", name: "Айрин",img:"https://static.wikia.nocookie.net/ridgeside/images/4/40/Irene.png/revision/latest?cb=20230115024251", desc: "Айрин — личный шеф-повар семьи Аметинов, в настоящее время проживающая в особняке Аметинов в Риджсайд-Виллидж. Она обожает кулинарию и постоянно ищет новые рецепты и способы усовершенствовать свои навыки." },
+            { icon: "fas fa-user", name: "Джио",img:"https://static.wikia.nocookie.net/ridgeside/images/c/cd/Jio.png/revision/latest?cb=20210709072659", desc: "Джио — загадочный ниндзя, живущий на окраине Риджсайд-Виллидж, в Ридж. Он очень серьезен и скрытен в том, что касается его миссии, и большинство жителей Риджсайда даже не подозревают о его существовании.Джио — это разблокируемый кандидат в мужья, то есть его нельзя добавить в друзья или взять в мужья до завершения сюжетной линии Царство духов." },
+            { icon: "fas fa-user", name: "Флор",img:"https://static.wikia.nocookie.net/ridgeside/images/9/9d/Flor.png/revision/latest?cb=20210214030438", desc: "Флор — жительница Риджсайд-Виллидж. Она психолог, очень увлеченная своей работой, но не слишком общительная. Она может быть как очень застенчивой, так и бессвязно говорить на тему, в которой хорошо разбирается. Она — одна из двадцати двух персонажей, на которых можно жениться." }
+        ],
+        eastScarpChars: [
+            { icon: "fas fa-user", name: "Эйдин",img:"https://eastscarp.wiki.gg/images/thumb/Aideen.png/192px-Aideen.png?9be280", desc: "Эйдин — молодая женщина с утончённым вкусом и викторианскими представлениями о морали (или без них). Она ищет утончённых и умных собеседников, с которыми ей будет приятно обсуждать более культурные аспекты жизни, такие как искусство и философия. Однако она также любит любовные романы и втайне мечтает, чтобы появился её рыцарь и сразил её наповал." },
+            { icon: "fas fa-user", name: "Джейкоб", img:"https://eastscarp.wiki.gg/images/thumb/Jacob_large.png/192px-Jacob_large.png?a25b21",desc: "Джейкоб несколько лет назад после продолжительной болезни потерял жену. С тех пор он в одиночку растит Элоизу, их дочь. Джейкоб сдержан и поначалу может показаться немного замкнутым, но это скорее из-за того, что он не любит светскую болтовню. Однако, когда вы узнаете его получше, он станет немного более открытым. Он работает выездным ветеринаром и по вторникам объезжает на фургоне окрестности долины. Он беззаветно предан своей дочери и хранит память о своей любимой покойной жене Делайле." },
+            { icon: "fas fa-user", name: "Эйвинд",img:"https://eastscarp.wiki.gg/images/thumb/Eyvinder.png/192px-Eyvinder.png?e37cde", desc: "Эйвинд, пастух, живет в пещере к северу от озера в Глубоких горах. Он десятилетиями жил в Долине Стардью, наблюдал за тем, как она развивалась как шахтерский городок, а затем пришла в упадок. Целая череда печальных, а порой и трагических событий заставила его отдалиться от жителей деревни. Теперь он живет в горах один, если не считать его небольшого стада странных черных коз." },
+            { icon: "fas fa-user", name: "Джульетта",img:"https://eastscarp.wiki.gg/images/thumb/Juliet_Portrait.png/192px-Juliet_Portrait.png?72f92f", desc: "Джульетта — проблемная молодая женщина, сосланная в Пеликан-Таун, чтобы «привести себя в порядок» после того, как её непослушание и безрассудство привели к трагедии (и судимости). У неё острый язык и кокетливый, неугомонный характер, из-за чего она постоянно попадает в неприятности. В рамках своего «приговора» она работает в «ДжояМарте» наёмной рабыней. Моррис терпит её непрофессиональное поведение — хотя бы потому, что у него нет выбора. Несмотря на внешнюю беззаботность, Джульетте не все равно, может быть, даже слишком. Джульетта играет на барабанах, потому что ей нравится музыка (особенно тяжелая) и она таким образом выплескивает свое недовольство миром и собой." },
+            { icon: "fas fa-user", name: "Тристан",img:"https://eastscarp.wiki.gg/images/thumb/Tristan_Portrait.png/192px-Tristan_Portrait.png?b1b5c8", desc: "Тристан — пройдоха, но при этом довольно обаятельный. В подростковом возрасте он жил в Пеликантауне, где его безответственное поведение вызывало недовольство мэра (и некоторых других горожан). В студенческие годы он жил в одной комнате с Шейном. Но их дружба дала трещину, и они расстались не лучшим образом. Тристан вступил в Гильдию искателей приключений." }
+        ],
+        pets: [
+            { icon: "fas fa-cat", name: "Кошка",img:"https://avatars.mds.yandex.net/i?id=082708b2e2c3abbec5ebc64849a2598ab9d4d2bf-5869526-images-thumbs&n=13", desc: "Появляется на 20 день весны. Можно гладить, дарит подарки при максимальной дружбе." },
+            { icon: "fas fa-dog", name: "Собака",img:"https://avatars.mds.yandex.net/i?id=ab58c2ea5621677dbb9761c45404c14564856986-8263615-images-thumbs&n=13", desc: "Появляется на 20 день весны. Можно гладить, дарит подарки при максимальной дружбе." },
+            { icon: "fas fa-turtle", name: "Черепаха",img:"https://avatars.mds.yandex.net/i?id=28d53538ad526ac92960767d71ed81b1c1fcbb71-5884528-images-thumbs&n=13", desc: "Доступна в версии 1.6. Нельзя выбрать при создании персонажа, в отличие от кошек и собак." },
+            { icon: "fas fa-horse", name: "Лошадь",img:"https://avatars.mds.yandex.net/i?id=9c8c8cfc3eb1b80598aa0c9d250ac371_sr-17756402-images-thumbs&n=13", desc: "Покупается в стойле у Робин. Быстрое передвижение." }
+        ],
+        animals: [
+            { icon:"fas fa-dove", name: "Курица", img:"https://avatars.mds.yandex.net/i?id=3a8379ce18c01e6e2deb2370da0050bfd5dada22-12612451-images-thumbs&n=13",desc: "Даёт яйца (50г). Счастливые — большие яйца (95г)." },
+            { icon:"fas fa-dove", name: "Утка",img:"https://avatars.mds.yandex.net/i?id=f98df9f02e4518707300aeef39801ad00ee9b808-5527999-images-thumbs&n=13", desc: "Даёт утиные яйца (95г) и перья (250г)." },
+            { icon:"fas fa-rabbit", name: "Кролик", img:"https://avatars.mds.yandex.net/i?id=a13964fb76b05278d476249220e3eefcb456d3cb-11547469-images-thumbs&n=13",desc: "Даёт шерсть (340г) и кроличью лапку (565г)." },
+            { icon:"fas fa-dove", name: "Гусь",img:"https://avatars.mds.yandex.net/i?id=f98df9f02e4518707300aeef39801ad00ee9b808-5527999-images-thumbs&n=13",img:"https://static.wikia.nocookie.net/stardew-valley-expanded/images/d/dd/Goose.png/revision/latest?cb=20241009030849", desc: "Даёт гусиныые яйца(300г), может дать золотое яйцо(6000г)." },
+            { icon:"fas fa-dragon", name: "Динозавр", img:"https://avatars.mds.yandex.net/i?id=1a84c2d4ef7d8cb904d50a6d30699ac7d6763d4c-2398678-images-thumbs&n=13",desc: "Яйцо динозавра (350г). Вылупляется в инкубаторе." },
+            { icon:"fas fa-paw", name: "Корова",img:"https://avatars.mds.yandex.net/i?id=ccc054424893858a9afaab8294fd0762e2b58004-5277319-images-thumbs&n=13", desc: "Даёт молоко (125г) и большие бидоны (190г)." },
+            { icon:"fas fa-paw", name: "Коза",img:"https://avatars.mds.yandex.net/i?id=b55e70770f11a21368dc65e8f629ba6d3913b8a1-4984857-images-thumbs&n=13", desc: "Даёт козье молоко (225г) через день." },
+            { icon:"fas fa-paw", name: "Овца",img:"https://avatars.mds.yandex.net/i?id=8d31713e43c5b81bcadec226653d928ecf41a5cb-12528721-images-thumbs&n=13", desc: "Даёт шерсть (340г) через каждые 3 дня, можно переделать в ткань" },
+            { icon:"fas fa-piggy-bank", name: "Свинья",img:"https://avatars.mds.yandex.net/i?id=2fc784faadc81319655adb2eae652f517fcfc7b2-11920434-images-thumbs&n=13", desc: "Выкапывает трюфели (625г)." },
+            { icon:"fas fa-paw", name: "Верблюд",img:"https://static.wikia.nocookie.net/stardew-valley-expanded/images/0/09/Camel.png/revision/latest?cb=20241009031720", desc: "Экзотическое животное с другого берега Драгоценного моря. Через день дает ценную шерсть, можно переделать в пряжу." },
+            { icon:"fas fa-ostrich", name: "Страус",img:"https://avatars.mds.yandex.net/i?id=87594df80e3732b66d0a8c066f669984ed164f29-4936691-images-thumbs&n=13", desc: "Несёт страусиные яйца (600г) раз в неделю." }
+        ],
+        crops: [
+            // ВЕСЕННИЕ
+            { icon: "fas fa-seedling", name: "Пастернак",img:"https://stardewvalleywiki.com/mediawiki/images/d/db/Parsnip.png", desc: "35г, 4 дня. Базовая культура.", detailRow: "Весна" },
+            { icon: "fas fa-seedling", name: "Зелёная фасоль",img:"https://stardewvalleywiki.com/mediawiki/images/5/5c/Green_Bean.png", desc: "40г, 10 дней. Шпалера, повторный сбор.", detailRow: "Весна" },
+            { icon: "fas fa-seedling", name: "Клубника",img:"https://stardewvalleywiki.com/mediawiki/images/6/6d/Strawberry.png", desc: "120г, 8 дней. Повторный сбор каждые 4 дня.", detailRow: "Весна (Яичный фестиваль)" },
+            { icon: "fas fa-seedling", name: "Цветная капуста",img:"https://stardewvalleywiki.com/mediawiki/images/a/aa/Cauliflower.png", desc: "175г, 12 дней. Может стать гигантской.", detailRow: "Весна" },
+            { icon: "fas fa-seedling", name: "Картофель", img:"https://stardewvalleywiki.com/mediawiki/images/c/c2/Potato.png:",desc: "80г, 6 дней. Может дать несколько картофелин.", detailRow: "Весна" },
+            { icon: "fas fa-seedling", name: "Чеснок",img:"https://stardewvalleywiki.com/mediawiki/images/c/cc/Garlic.png", desc: "60г, 4 дня. Со 2-го года.", detailRow: "Весна" },
+            { icon: "fas fa-seedling", name: "Капуста кале",img:"https://stardewvalleywiki.com/mediawiki/images/d/d1/Kale.png", desc: "110г, 6 дней.", detailRow: "Весна" },
+            { icon: "fas fa-seedling", name: "Ревень", img:"https://stardewvalleywiki.com/mediawiki/images/6/6e/Rhubarb.png",desc: "220г, 13 дней. Семена в Оазисе.", detailRow: "Весна" },
+            { icon: "fas fa-flower", name: "Голубой джаз", img:"https://stardewvalleywiki.com/mediawiki/images/2/2f/Blue_Jazz.png",desc: "50г, 7 дней. Цветок.", detailRow: "Весна" },
+            { icon: "fas fa-flower", name: "Тюльпан",img:"https://stardewvalleywiki.com/mediawiki/images/c/cf/Tulip.png", desc: "30г, 6 дней. Цветок.", detailRow: "Весна" },
+            { icon: "fas fa-seedling", name: "Необрушенный рис", img:"https://stardewvalleywiki.com/mediawiki/images/f/fe/Unmilled_Rice.png:",desc: "30г, 6-8 дней. Растёт быстрее у воды.", detailRow: "Весна" },
+            { icon: "fas fa-seedling", name: "Морковь",img:"https://stardewvalleywiki.com/mediawiki/images/c/c3/Carrot.png", desc: "35г, 3 дня.", detailRow: "Весна" },
+            // ЛЕТНИЕ
+            { icon: "fas fa-sun", name: "Помидор",img:"https://stardewvalleywiki.com/mediawiki/images/9/9d/Tomato.png", desc: "60г, 11 дней. Повторный сбор.", detailRow: "Лето" },
+            { icon: "fas fa-sun", name: "Острый перец", img:"https://stardewvalleywiki.com/mediawiki/images/f/f1/Hot_Pepper.png",desc: "40г, 5 дней. Повторный сбор.", detailRow: "Лето" },
+            { icon: "fas fa-sun", name: "Черника",img:"https://stardewvalleywiki.com/mediawiki/images/9/9e/Blueberry.png", desc: "50г (3 ягоды), 13 дней. Повторный сбор.", detailRow: "Лето" },
+            { icon: "fas fa-sun", name: "Дыня",img:"https://stardewvalleywiki.com/mediawiki/images/1/19/Melon.png", desc: "250г, 12 дней. Гигантская.", detailRow: "Лето" },
+            { icon: "fas fa-sun", name: "Карамбола",img:"https://stardewvalleywiki.com/mediawiki/images/d/db/Starfruit.png", desc: "750г, 13 дней. Очень прибыльная.", detailRow: "Лето (Оазис)" },
+            { icon: "fas fa-sun", name: "Кукуруза",img:"https://stardewvalleywiki.com/mediawiki/images/f/f8/Corn.png", desc: "50г, 14 дней. Растёт летом и осенью.", detailRow: "Лето" },
+            { icon: "fas fa-sun", name: "Хмель",img:"https://stardewvalleywiki.com/mediawiki/images/5/59/Hops.png",desc: "25г, 11 дней. Шпалера, для пива.", detailRow: "Лето" },
+            { icon: "fas fa-sun", name: "Редис",img:"https://stardewvalleywiki.com/mediawiki/images/d/d5/Radish.png", desc: "90г, 6 дней.", detailRow: "Лето" },
+            { icon: "fas fa-sun", name: "Краснокочанная капуста",img:"https://stardewvalleywiki.com/mediawiki/images/2/2d/Red_Cabbage.png", desc: "260г, 9 дней. Со 2-го года.", detailRow: "Лето" },
+            { icon: "fas fa-sun", name: "Пшеница",img:"https://stardewvalleywiki.com/mediawiki/images/e/e2/Wheat.png", desc: "25г, 4 дня. Растёт летом и осенью.", detailRow: "Лето" },
+            { icon: "fas fa-flower", name: "Мак",img:"https://stardewvalleywiki.com/mediawiki/images/3/37/Poppy.png", desc: "140г, 7 дней. Цветок.", detailRow: "Лето" },
+            { icon: "fas fa-flower", name: "Летний спангл", img:"https://stardewvalleywiki.com/mediawiki/images/9/9f/Summer_Spangle.png",desc: "90г, 8 дней. Цветок.", detailRow: "Лето" },
+            { icon: "fas fa-flower", name: "Подсолнух",img:"https://stardewvalleywiki.com/mediawiki/images/8/81/Sunflower.png", desc: "80г, 8 дней. Даёт семена.", detailRow: "Лето" },
+            { icon: "fas fa-seedling", name: "Летний кабачок",img:"https://stardewvalleywiki.com/mediawiki/images/4/43/Summer_Squash.png", desc: "45г, 6 дней. Повторный сбор.", detailRow: "Лето" },
+            // ОСЕННИЕ
+            { icon: "fas fa-leaf", name: "Тыква",img:"https://stardewvalleywiki.com/mediawiki/images/6/64/Pumpkin.png", desc: "320г, 13 дней. Гигантская.", detailRow: "Осень" },
+            { icon: "fas fa-leaf", name: "Клюква",img:"https://stardewvalleywiki.com/mediawiki/images/6/6e/Cranberries.png", desc: "75г (2 ягоды), 7 дней. Повторный сбор.", detailRow: "Осень" },
+            { icon: "fas fa-leaf", name: "Баклажан", img:"https://stardewvalleywiki.com/mediawiki/images/8/8f/Eggplant.png",desc: "60г, 5 дней. Повторный сбор.", detailRow: "Осень" },
+            { icon: "fas fa-leaf", name: "Виноград",img:"https://stardewvalleywiki.com/mediawiki/images/c/c2/Grape.png", desc: "80г, 10 дней. Шпалера.", detailRow: "Осень" },
+            { icon: "fas fa-leaf", name: "Свекла",img:"https://stardewvalleywiki.com/mediawiki/images/a/a4/Beet.png", desc: "100г, 6 дней. Семена в Оазисе.", detailRow: "Осень" },
+            { icon: "fas fa-leaf", name: "Амарант",img:"https://stardewvalleywiki.com/mediawiki/images/f/f6/Amaranth.png", desc: "150г, 7 дней.", detailRow: "Осень" },
+            { icon: "fas fa-leaf", name: "Артишок",img:"https://stardewvalleywiki.com/mediawiki/images/d/dd/Artichoke.png", desc: "160г, 8 дней. Со 2-го года.", detailRow: "Осень" },
+            { icon: "fas fa-leaf", name: "Бок-чой", img:"https://stardewvalleywiki.com/mediawiki/images/4/40/Bok_Choy.png",desc: "80г, 4 дня.", detailRow: "Осень" },
+            { icon: "fas fa-leaf", name: "Брокколи",img:"https://stardewvalleywiki.com/mediawiki/images/f/f1/Broccoli.png", desc: "70г, 8 дней. Повторный сбор.", detailRow: "Осень" },
+            { icon: "fas fa-leaf", name: "Батат",img:"https://stardewvalleywiki.com/mediawiki/images/5/52/Yam.png", desc: "160г, 10 дней.", detailRow: "Осень" },
+            { icon: "fas fa-flower", name: "Сказочная роза",img:"https://stardewvalleywiki.com/mediawiki/images/5/5c/Fairy_Rose.png", desc: "290г, 12 дней. Цветок.", detailRow: "Осень" },
+            { icon: "fas fa-leaf", name: "Ледяная дыня",img:"https://stardewvalleywiki.com/mediawiki/images/a/aa/Powdermelon.png", desc: "60-120г, 7 дней. Гигантская.", detailRow: "Зима" },
+            // ОСОБЫЕ
+            { icon: "fas fa-dragon", name: "Древний фрукт",img:"https://stardewvalleywiki.com/mediawiki/images/0/01/Ancient_Fruit.png", desc: "550г, 28 дней. Растёт весна-лето-осень, повторный сбор каждые 7 дней.", detailRow: "Из древнего семени" },
+            { icon: "fas fa-star", name: "Сладкая ягода",img:"https://stardewvalleywiki.com/mediawiki/images/8/88/Sweet_Gem_Berry.png", desc: "3000г, 24 дня. Обменивается на Звёздную каплю.", detailRow: "Редкое семя (Странствующая торговка)" },
+            { icon: "fas fa-seedling", name: "Чайные листья",img:"https://stardewvalleywiki.com/mediawiki/images/5/5b/Tea_Leaves.png", desc: "50г. С чайного куста в последнюю неделю сезона.", detailRow: "Любой сезон" },
+            { icon: "fas fa-seedling", name: "Плод кактуса",img:"https://stardewvalleywiki.com/mediawiki/images/3/32/Cactus_Fruit.png", desc: "75г, 12 дней. В теплице или на острове.", detailRow: "Теплица / Остров" },
+            { icon: "fas fa-seedling", name: "Ананас",img:"https://stardewvalleywiki.com/mediawiki/images/f/fb/Pineapple.png", desc: "300г, 14 дней. На Имбирном острове.", detailRow: "Имбирный остров" },
+            { icon: "fas fa-seedling", name: "Корень таро",img:"https://stardewvalleywiki.com/mediawiki/images/0/01/Taro_Root.png", desc: "100г, 10 дней. На Имбирном острове.", detailRow: "Имбирный остров" }
+        ],
+      
+          forage: [
+            { icon: "fas fa-leaf", name: "Дикий хрен",img:"https://static.wikia.nocookie.net/stardewvalley/images/0/05/Дикий_хрен.png/revision/latest/scale-to-width-down/48?cb=20180307080054&path-prefix=ru", desc: "50г. Весна, лес и горы. Любит Клинт.", detailRow: "Весна" },
+            { icon: "fas fa-flower", name: "Нарцисс",img:"https://static.wikia.nocookie.net/stardewvalley/images/d/d9/Нарцисс.png/revision/latest/scale-to-width-down/48?cb=20180405045250&path-prefix=ru" ,desc: "30г. Весна, город и лес. Любит Эвелин, Санди.", detailRow: "Весна" },
+            { icon: "fas fa-carrot", name: "Лук-порей",img:"https://static.wikia.nocookie.net/stardewvalley/images/5/54/Лук-порей.png/revision/latest/scale-to-width-down/48?cb=20180307223445&path-prefix=ru", desc: "25г. Весна, лес и горы. Любит Джордж.", detailRow: "Весна" },,
+            { icon: "fas fa-feather-alt", name: "Одуванчик",img:"https://static.wikia.nocookie.net/stardewvalley/images/b/b0/Одуванчик.png/revision/latest/scale-to-width-down/48?cb=20180405045232&path-prefix=ru", desc: "25г. Весна, везде.", detailRow: "Весна" },
+            { icon: "fas fa-mushroom", name: "Сморчок", img:"https://static.wikia.nocookie.net/stardewvalley/images/1/1d/Сморчок.png/revision/latest/scale-to-width-down/48?cb=20180310095819&path-prefix=ru",desc: "150г. Весна, Тайный лес.", detailRow: "Весна" },
+            { icon: "fas fa-mushroom", name: "Шампиньон (весна)",img:"https://static.wikia.nocookie.net/stardewvalley/images/4/43/Шампиньон.png/revision/latest/scale-to-width-down/48?cb=20180314144809&path-prefix=ru", desc: "40г. Весна, лес.", detailRow: "Весна" },
+            { icon: "fas fa-apple-alt", name: "Морошка",img:"https://static.wikia.nocookie.net/stardewvalley/images/e/e4/Морошка.png/revision/latest/scale-to-width-down/48?cb=20180327145745&path-prefix=ru", desc: "90г. Лето, лес. Любит Кэролайн.", detailRow: "Лето" },
+            { icon: "fas fa-fruit-apple", name: "Виноград (дикий)", img:"https://static.wikia.nocookie.net/stardewvalley/images/e/eb/Виноград.png/revision/latest/scale-to-width-down/48?cb=20180315082851&path-prefix=ru",desc: "80г. Лето, лес. Любит Винсент.", detailRow: "Лето" },
+            { icon: "fas fa-mushroom", name: "Красный гриб",img:"https://static.wikia.nocookie.net/stardewvalley/images/7/7c/Красный_гриб.png/revision/latest/scale-to-width-down/48?cb=20180318073646&path-prefix=ru", desc: "75г. Лето, шахты и лес.", detailRow: "Лето" },
+            { icon: "fas fa-seedling", name: "Острая ягода",img:"https://static.wikia.nocookie.net/stardewvalley/images/2/25/Острая_ягода.png/revision/latest/scale-to-width-down/48?cb=20180318074112&path-prefix=ru", desc: "50г. Лето, лес.", detailRow: "Лето" },
+            { icon: "fas fa-mushroom", name: "Лисичка",img:"https://static.wikia.nocookie.net/stardewvalley/images/9/93/Лисичка.png/revision/latest/scale-to-width-down/64?cb=20180314063403&path-prefix=ru", desc: "160г. Лето, лес.", detailRow: "Лето" },
+            { icon: "fas fa-fish", name: "Ракушка",img:"https://avatars.mds.yandex.net/i?id=f577c9909baa0f210f5bebf3029c14a5cbffcb31fdc7838a-5204637-images-thumbs&n=13", desc: "40г. Лето, пляж.", detailRow: "Лето" },
+            { icon: "fas fa-apple-alt", name: "Ежевика",img:"https://static.wikia.nocookie.net/stardewvalley/images/a/a0/Ежевика.png/revision/latest/scale-to-width-down/64?cb=20180327071306&path-prefix=ru", desc: "20г. Осень, на кустах (15-18 осени).", detailRow: "Осень" },
+            { icon: "fas fa-tree", name: "Фундук",img:"https://static.wikia.nocookie.net/stardewvalley/images/3/3c/Фундук.png/revision/latest/scale-to-width-down/64?cb=20180323100400&path-prefix=ru", desc: "90г. Осень, лес.", detailRow: "Осень" },
+            { icon: "fas fa-mushroom", name: "Лисичка (осень)",img:"https://static.wikia.nocookie.net/stardewvalley/images/9/93/Лисичка.png/revision/latest/scale-to-width-down/64?cb=20180314063403&path-prefix=ru", desc: "160г. Осень, лес и Тайный лес.", detailRow: "Осень" },
+            { icon: "fas fa-mushroom", name: "Шампиньон",img:"https://avatars.mds.yandex.net/i?id=8bd78ae0a41f6c3ec10cdf8aa74e244c0cce384d-9386274-images-thumbs&n=13", desc: "40г. Осень, лес.", detailRow: "Осень" },
+            { icon: "fas fa-mushroom", name: "Фиолетовый гриб",img:"https://avatars.mds.yandex.net/i?id=f48c4e2d7abac25646b610fece0734fba5ed33ab-13071435-images-thumbs&n=13", desc: "250г. Осень, шахты.", detailRow: "Осень" },
+            { icon: "fas fa-carrot", name: "Зимний корень",img:"https://static.wikia.nocookie.net/stardewvalley/images/2/2c/Зимний_корень.png/revision/latest/scale-to-width-down/64?cb=20180318073011&path-prefix=ru", desc: "70г. Зима, из-под земли.", detailRow: "Зима" },
+            { icon: "fas fa-gem", name: "Кристальный плод",img:"https://static.wikia.nocookie.net/stardewvalley/images/0/07/Кристальный_фрукт.png/revision/latest/scale-to-width-down/64?cb=20180318074915&path-prefix=ru", desc: "150г. Зима, горы и лес.", detailRow: "Зима" },
+            { icon: "fas fa-carrot", name: "Снежный батат",img:"https://static.wikia.nocookie.net/stardewvalley/images/a/a2/Снежный_батат.png/revision/latest/scale-to-width-down/64?cb=20180316063056&path-prefix=ru", desc: "120г. Зима, под снегом.", detailRow: "Зима" },
+            { icon: "fas fa-flower", name: "Крокус",img:"https://static.wikia.nocookie.net/stardewvalley/images/d/dd/Крокус.png/revision/latest/scale-to-width-down/64?cb=20180316200127&path-prefix=ru", desc: "60г. Зима, лес.", detailRow: "Зима" },
+            { icon: "fas fa-fruit-apple", name: "Манго", img:"https://avatars.mds.yandex.net/i?id=33d79c12da2cf180d2bfd22a5ec863f138b4e539-16424221-images-thumbs&n=13",desc: "130г. Имбирный остров. Любит Лео.", detailRow: "Имбирный остров" },
+            { icon: "fas fa-fruit-apple", name: "Банан",img:"https://avatars.mds.yandex.net/i?id=020d09ce4411995b2f21150e8072fa679e0806da-10132791-images-thumbs&n=13", desc: "150г. Имбирный остров.", detailRow: "Имбирный остров" },
+            { icon: "fas fa-mushroom", name: "Магмовый гриб",img:"https://avatars.mds.yandex.net/i?id=baac980b6e168d0d7ce33c53dadc8e0e_sr-5229055-images-thumbs&n=13", desc: "250г. Подземелье вулкана.", detailRow: "Имбирный остров" },
+            { icon: "fas fa-carrot", name: "Корень таро", img:"https://avatars.mds.yandex.net/i?id=d39526298fbb0a121082e6af243e83fd9a1bba99-12471023-images-thumbs&n=13",desc: "100г. Имбирный остров.", detailRow: "Имбирный остров" },
+            { icon: "fas fa-fish", name: "Радужная ракушка",img:"https://static.wikia.nocookie.net/stardewvalley/images/2/25/Острая_ягода.png/revision/latest/scale-to-width-down/48?cb=20180318074112&path-prefix=ru", desc: "150г. Пляж Имбирного острова.", detailRow: "Имбирный остров" }
+        ],
+         fish: [
+    // ОКЕАНСКАЯ РЫБА
+    { icon: "fas fa-fish", name: "Сардина", img: "https://stardewvalleywiki.com/mediawiki/images/0/04/Sardine.png", desc: "40г. Распространенная океанская рыба.", detailRow: "🎣 Океан | 6:00-19:00 | Весна/Осень/Зима | Любая погода | Сложность: 30" },
+    { icon: "fas fa-fish", name: "Анчоус", img: "https://stardewvalleywiki.com/mediawiki/images/f/f2/Anchovy.png", desc: "30г. Маленькая серебристая океанская рыбка.", detailRow: "🎣 Океан | Любое время | Весна/Осень | Любая погода | Сложность: 30" },
+    { icon: "fas fa-fish", name: "Тунец", img: "https://stardewvalleywiki.com/mediawiki/images/c/c5/Tuna.png", desc: "100г. Большая океанская рыба.", detailRow: "🎣 Океан | 6:00-19:00 | Лето/Зима | Любая погода | Сложность: 70" },
+    { icon: "fas fa-fish", name: "Иглобрюх", img: "https://stardewvalleywiki.com/mediawiki/images/b/ba/Pufferfish.png", desc: "200г. Раздувается, если чувствует опасность.", detailRow: "🎣 Океан | 12:00-16:00 | Лето | Ясно | Сложность: 80 | ❤️ Любит Абигейл" },
+    { icon: "fas fa-fish", name: "Барабулька", img: "https://stardewvalleywiki.com/mediawiki/images/9/96/Red_Mullet.png", desc: "75г. Когда-то давно их держали как домашних животных.", detailRow: "🎣 Океан | 6:00-19:00 | Лето/Зима | Любая погода | Сложность: 55" },
+    { icon: "fas fa-fish", name: "Сельдь", img: "https://stardewvalleywiki.com/mediawiki/images/a/ad/Herring.png", desc: "30г. Распространенная океанская рыба.", detailRow: "🎣 Океан | Любое время | Весна/Зима | Любая погода | Сложность: 25" },
+    { icon: "fas fa-fish", name: "Угорь", img: "https://stardewvalleywiki.com/mediawiki/images/9/91/Eel.png", desc: "85г. Длинная скользкая рыба.", detailRow: "🎣 Океан | 16:00-2:00 | Весна/Осень | Дождь | Сложность: 70" },
+    { icon: "fas fa-fish", name: "Осьминог", img: "https://stardewvalleywiki.com/mediawiki/images/5/5a/Octopus.png", desc: "150г. Таинственное, умное существо.", detailRow: "🎣 Океан | 6:00-13:00 | Лето | Любая погода | Сложность: 95 | ❤️ Любит Вилли" },
+    { icon: "fas fa-fish", name: "Берикс", img: "https://stardewvalleywiki.com/mediawiki/images/b/ba/Red_Snapper.png", desc: "50г. Известная рыбка красивого красного цвета.", detailRow: "🎣 Океан | 6:00-19:00 | Лето/Осень | Дождь | Сложность: 40" },
+    { icon: "fas fa-fish", name: "Кальмар", img: "https://avatars.mds.yandex.net/i?id=c677027980505c56b2d6dc45c2479532_l-5292126-images-thumbs&n=13", desc: "80г. Глубоководное морское существо.", detailRow: "🎣 Океан | 18:00-2:00 | Зима | Любая погода | Сложность: 75" },
+    { icon: "fas fa-fish", name: "Морской огурец", img: "https://stardewvalleywiki.com/mediawiki/images/6/66/Sea_Cucumber.png", desc: "75г. Скользкое и склизкое существо.", detailRow: "🎣 Океан | 6:00-19:00 | Осень/Зима | Любая погода | Сложность: 40 | ❤️ Любит Вилли" },
+    { icon: "fas fa-fish", name: "Чудо-огурец", img: "https://stardewvalleywiki.com/mediawiki/images/7/7e/Super_Cucumber.png", desc: "250г. Редкая фиолетовая разновидность.", detailRow: "🎣 Океан | 18:00-2:00 | Лето/Осень | Любая погода | Сложность: 80 | ❤️ Любит Волшебник" },
+    { icon: "fas fa-fish", name: "Камбала", img: "https://stardewvalleywiki.com/mediawiki/images/3/3e/Flounder.png", desc: "100г. Обитает на дне, оба глаза на макушке.", detailRow: "🎣 Океан | 6:00-20:00 | Весна/Лето | Любая погода | Сложность: 50" },
+    { icon: "fas fa-fish", name: "Тиляпия", img: "https://stardewvalleywiki.com/mediawiki/images/6/6b/Tilapia.png", desc: "75г. Преимущественно травоядная рыба.", detailRow: "🎣 Океан | 6:00-14:00 | Лето/Осень | Любая погода | Сложность: 50" },
+    { icon: "fas fa-fish", name: "Альбакор", img: "https://stardewvalleywiki.com/mediawiki/images/c/ce/Albacore.png", desc: "75г. Предпочитает границы теплой и холодной воды.", detailRow: "🎣 Океан | 6:00-11:00, 18:00-2:00 | Осень/Зима | Любая погода | Сложность: 60" },
+    { icon: "fas fa-fish", name: "Палтус", img: "https://stardewvalleywiki.com/mediawiki/images/f/f6/Halibut.png", desc: "80г. Плоская рыба, живет на дне океана.", detailRow: "🎣 Океан | 6:00-11:00, 19:00-2:00 | Весна/Лето/Зима | Любая погода | Сложность: 50" },
+    
+    // РЕЧНАЯ И ОЗЁРНАЯ РЫБА
+    { icon: "fas fa-fish", name: "Лещ", img: "https://stardewvalleywiki.com/mediawiki/images/8/82/Bream.png", desc: "45г. Активна по ночам.", detailRow: "🎣 Река | 18:00-2:00 | Все сезоны | Любая погода | Сложность: 35" },
+    { icon: "fas fa-fish", name: "Большеротый окунь", img: "https://stardewvalleywiki.com/mediawiki/images/e/e0/Largemouth_Bass.png", desc: "100г. Распространенная озерная рыба.", detailRow: "🎣 Горное озеро | 6:00-19:00 | Все сезоны | Любая погода | Сложность: 50" },
+    { icon: "fas fa-fish", name: "Малоротый окунь", img: "https://stardewvalleywiki.com/mediawiki/images/1/1c/Smallmouth_Bass.png", desc: "50г. Очень чувствительна к загрязнению воды.", detailRow: "🎣 Река/Лесной пруд | Любое время | Весна/Осень | Любая погода | Сложность: 28" },
+    { icon: "fas fa-fish", name: "Радужная форель", img: "https://stardewvalleywiki.com/mediawiki/images/9/91/Rainbow_Trout.png", desc: "65г. Пресноводная форель с ярким окрасом.", detailRow: "🎣 Река/Озеро | 6:00-19:00 | Лето | Ясно | Сложность: 45" },
+    { icon: "fas fa-fish", name: "Лосось", img: "https://stardewvalleywiki.com/mediawiki/images/e/e0/Salmon.png", desc: "75г. Плывет на нерест против течения.", detailRow: "🎣 Река | 6:00-19:00 | Осень | Любая погода | Сложность: 50" },
+    { icon: "fas fa-fish", name: "Желтый судак", img: "https://stardewvalleywiki.com/mediawiki/images/e/ec/Walleye.png", desc: "105г. Пресноводная рыба, ловится ночью.", detailRow: "🎣 Река/Озеро | 12:00-2:00 | Осень | Дождь | Сложность: 45" },
+    { icon: "fas fa-fish", name: "Окунь", img: "https://stardewvalleywiki.com/mediawiki/images/4/43/Perch.png", desc: "55г. Зимняя пресноводная рыба.", detailRow: "🎣 Река/Озеро | Любое время | Зима | Любая погода | Сложность: 35" },
+    { icon: "fas fa-fish", name: "Карп", img: "https://stardewvalleywiki.com/mediawiki/images/a/a8/Carp.png", desc: "30г. Распространенная рыба, живет в прудах.", detailRow: "🎣 Озеро/Канализация | Любое время | Все сезоны | Любая погода | Сложность: 15" },
+    { icon: "fas fa-fish", name: "Сом", img: "https://stardewvalleywiki.com/mediawiki/images/7/7a/Catfish.png", desc: "200г. Редкая речная рыба.", detailRow: "🎣 Река | Любое время | Весна/Осень | Дождь | Сложность: 75 | ❤️ Любит Вилли" },
+    { icon: "fas fa-fish", name: "Щука", img: "https://stardewvalleywiki.com/mediawiki/images/b/bb/Pike.png", desc: "100г. Сложно поймать.", detailRow: "🎣 Река | Любое время | Лето/Зима | Любая погода | Сложность: 60" },
+    { icon: "fas fa-fish", name: "Солнечник", img: "https://stardewvalleywiki.com/mediawiki/images/e/e7/Sunfish.png", desc: "30г. Обычная речная рыба.", detailRow: "🎣 Река | 6:00-19:00 | Весна/Лето | Ясно | Сложность: 30" },
+    { icon: "fas fa-fish", name: "Осётр", img: "https://stardewvalleywiki.com/mediawiki/images/4/42/Sturgeon.png", desc: "200г. Древняя вымирающая рыба.", detailRow: "🎣 Горное озеро | 6:00-19:00 | Лето/Зима | Любая погода | Сложность: 78 | ❤️ Любит Вилли" },
+    { icon: "fas fa-fish", name: "Тигровая форель", img: "https://stardewvalleywiki.com/mediawiki/images/2/2a/Tiger_Trout.png", desc: "150г. Редкий гибрид.", detailRow: "🎣 Река | 6:00-19:00 | Осень/Зима | Любая погода | Сложность: 60" },
+    { icon: "fas fa-fish", name: "Сомик", img: "https://stardewvalleywiki.com/mediawiki/images/c/cf/Bullhead.png", desc: "75г. Родственник сома.", detailRow: "🎣 Горное озеро | Любое время | Все сезоны | Любая погода | Сложность: 46" },
+    { icon: "fas fa-fish", name: "Голавль", img: "https://stardewvalleywiki.com/mediawiki/images/e/e4/Chub.png", desc: "50г. Славится неумеренным аппетитом.", detailRow: "🎣 Река/Озеро | Любое время | Все сезоны | Любая погода | Сложность: 35" },
+    { icon: "fas fa-fish", name: "Дорада", img: "https://stardewvalleywiki.com/mediawiki/images/f/f2/Dorado.png", desc: "100г. Свирепое плотоядное.", detailRow: "🎣 Река (лес) | 6:00-19:00 | Лето | Любая погода | Сложность: 78" },
+    { icon: "fas fa-fish", name: "Шэд", img: "https://stardewvalleywiki.com/mediawiki/images/8/8b/Shad.png", desc: "60г. Живет косяками в море.", detailRow: "🎣 Река | 9:00-2:00 | Весна/Лето/Осень | Дождь | Сложность: 45" },
+    { icon: "fas fa-fish", name: "Змеезуб", img: "https://stardewvalleywiki.com/mediawiki/images/9/91/Lingcod.png", desc: "120г. Страшный хищник.", detailRow: "🎣 Река/Озеро | Любое время | Зима | Любая погода | Сложность: 85" },
+    
+    // ШАХТЫ И ОСОБЫЕ МЕСТА
+    { icon: "fas fa-fish", name: "Пятнистый криворот", img: "https://stardewvalleywiki.com/mediawiki/images/9/91/Ghostfish.png", desc: "45г. Бледная слепая рыба из подземного озера.", detailRow: "🎣 Шахта (20,60 ур.) | Любое время | Все сезоны | Любая погода | Сложность: 50" },
+    { icon: "fas fa-fish", name: "Рыба-камень", img: "https://stardewvalleywiki.com/mediawiki/images/4/44/Stonefish.png", desc: "300г. Похожа на кирпич.", detailRow: "🎣 Шахта 20 ур. | Требует уровень 3 | Любая погода | Сложность: 65" },
+    { icon: "fas fa-fish", name: "Ледопип", img: "https://stardewvalleywiki.com/mediawiki/images/6/6b/Ice_Pip.png", desc: "500г. Чувствует себя лучше при низких температурах.", detailRow: "🎣 Шахта 60 ур. | Требует уровень 5 | Любая погода | Сложность: 85" },
+    { icon: "fas fa-fish", name: "Лавовый угорь", img: "https://stardewvalleywiki.com/mediawiki/images/1/12/Lava_Eel.png", desc: "700г. Выживает в раскаленной лаве.", detailRow: "🎣 Шахта 100 ур. | Требует уровень 7 | Любая погода | Сложность: 90" },
+    { icon: "fas fa-fish", name: "Песковник", img: "https://stardewvalleywiki.com/mediawiki/images/6/60/Sandfish.png", desc: "75г. Использует природный камуфляж.", detailRow: "🎣 Пустыня | 6:00-22:00 | Все сезоны | Любая погода | Сложность: 65 | ❤️ Любит Пенни" },
+    { icon: "fas fa-fish", name: "Скорпионовый карп", img: "https://stardewvalleywiki.com/mediawiki/images/5/5a/Scorpion_Carp.png", desc: "150г. Как обычный карп, только с жалом.", detailRow: "🎣 Пустыня | 6:00-20:00 | Требует уровень 4 | Любая погода | Сложность: 90" },
+    { icon: "fas fa-fish", name: "Лесоплюх", img: "https://stardewvalleywiki.com/mediawiki/images/7/72/Woodskip.png", desc: "75г. Живет только в прудах глубоко в лесу.", detailRow: "🎣 Пруд Тайного леса | Любое время | Все сезоны | Любая погода | Сложность: 50" },
+    { icon: "fas fa-fish", name: "Лосось пустоты", img: "https://stardewvalleywiki.com/mediawiki/images/a/a6/Void_Salmon.png", desc: "150г. Искажен энергией пустоты.", detailRow: "🎣 Болото ведьмы | Любое время | Все сезоны | Любая погода | Сложность: 80" },
+    { icon: "fas fa-fish", name: "Слаймджек", img: "https://stardewvalleywiki.com/mediawiki/images/1/17/Slimejack.png", desc: "100г. Покрыт толстым слоем слизи.", detailRow: "🎣 Логово жуков-мутантов | Любое время | Все сезоны | Любая погода | Сложность: 55" },
+    { icon: "fas fa-fish", name: "Полуночный карп", img: "https://stardewvalleywiki.com/mediawiki/images/3/39/Midnight_Carp.png", desc: "150г. Чувствует себя комфортно только ночью.", detailRow: "🎣 Горное озеро/Лесной пруд | 22:00-2:00 | Осень/Зима | Любая погода | Сложность: 55" },
+    
+    // ИМБИРНЫЙ ОСТРОВ
+    { icon: "fas fa-fish", name: "Крылатка", img: "https://stardewvalleywiki.com/mediawiki/images/7/78/Lionfish.png", desc: "100г. Агрессивная хищная рыба с ядовитыми шипами.", detailRow: "🎣 Океан острова | Любое время | Все сезоны | Любая погода | Сложность: 50" },
+    { icon: "fas fa-fish", name: "Голубой дискус", img: "https://stardewvalleywiki.com/mediawiki/images/1/1a/Blue_Discus.png", desc: "120г. Яркая цветастая рыба. Популярна у аквариумистов.", detailRow: "🎣 Пруд/река острова | Любое время | Все сезоны | Любая погода | Сложность: 60" },
+    { icon: "fas fa-fish", name: "Скат", img: "https://stardewvalleywiki.com/mediawiki/images/2/21/Stingray.png", desc: "180г. Застенчив, но имеет ядовитое жало.", detailRow: "🎣 Пиратская пещера | Любое время | Все сезоны | Любая погода | Сложность: 80" },
+    { icon: "fas fa-fish", name: "Бычок", img: "https://stardewvalleywiki.com/mediawiki/images/b/b7/Goby.png", desc: "150г. Может подниматься вверх по водопадам.", detailRow: "🎣 Водопады в лесу | Любое время | Все сезоны | Любая погода | Сложность: 55" },
+    
+    // НОЧНОЙ РЫНОК
+    { icon: "fas fa-fish", name: "Ночной кальмар", img: "https://stardewvalleywiki.com/mediawiki/images/1/1c/Midnight_Squid.png", desc: "100г. Обитатель темных океанских глубин.", detailRow: "🎣 Подводная лодка (Ночной рынок) | 17:00-2:00 | Зима | Любая погода | Сложность: 55" },
+    { icon: "fas fa-fish", name: "Жуть-рыба", img: "https://stardewvalleywiki.com/mediawiki/images/6/61/Spook_Fish.png", desc: "220г. Огромные глаза улавливают силуэты добычи.", detailRow: "🎣 Подводная лодка (Ночной рынок) | 17:00-2:00 | Зима | Любая погода | Сложность: 60" },
+    { icon: "fas fa-fish", name: "Рыба-капля", img: "https://stardewvalleywiki.com/mediawiki/images/2/21/Blobfish.png", desc: "500г. Причудливое существо с океанского дна.", detailRow: "🎣 Подводная лодка (Ночной рынок) | 17:00-2:00 | Зима | Любая погода | Сложность: 75" },
+    
+    // КРАБОВЫЕ ЛОВУШКИ
+    { icon: "fas fa-crab", name: "Краб", img: "https://stardewvalleywiki.com/mediawiki/images/6/63/Crab.png", desc: "100г. Морское ракообразное с двумя мощными клешнями.", detailRow: "🦀 Крабовая ловушка | Океан | 6,46% шанс" },
+    { icon: "fas fa-crab", name: "Омар", img: "https://stardewvalleywiki.com/mediawiki/images/9/9f/Lobster.png", desc: "120г. Огромное океанское ракообразное.", detailRow: "🦀 Крабовая ловушка | Океан | 3,4% шанс | ❤️ Любит Эллиот" },
+    { icon: "fas fa-crab", name: "Креветка", img: "https://stardewvalleywiki.com/mediawiki/images/9/91/Shrimp.png", desc: "60г. Питается со дна океана.", detailRow: "🦀 Крабовая ловушка | Океан | 5,29% шанс" },
+    { icon: "fas fa-crab", name: "Гребешок", img: "https://stardewvalleywiki.com/mediawiki/images/a/a5/Clam.png", desc: "50г. Внутри маленький житель.", detailRow: "🦀 Крабовая ловушка | Океан | 12% шанс" },
+    { icon: "fas fa-crab", name: "Сердцевидка", img: "https://stardewvalleywiki.com/mediawiki/images/1/1e/Cockle.png", desc: "50г. Распространенный морской моллюск.", detailRow: "🦀 Крабовая ловушка | Океан | 17,44% шанс" },
+    { icon: "fas fa-crab", name: "Мидия", img: "https://stardewvalleywiki.com/mediawiki/images/e/ec/Mussel.png", desc: "30г. Живет группами.", detailRow: "🦀 Крабовая ловушка | Океан | 14,24% шанс" },
+    { icon: "fas fa-crab", name: "Устрица", img: "https://stardewvalleywiki.com/mediawiki/images/d/dd/Oyster.png", desc: "40г. Пропускает воду в поисках пищи.", detailRow: "🦀 Крабовая ловушка | Океан | 3,17% шанс" },
+    { icon: "fas fa-crab", name: "Рак", img: "https://stardewvalleywiki.com/mediawiki/images/d/db/Crayfish.png", desc: "75г. Небольшой пресноводный родственник омара.", detailRow: "🦀 Крабовая ловушка | Пресная вода | 28% шанс" },
+    { icon: "fas fa-crab", name: "Улитка", img: "https://stardewvalleywiki.com/mediawiki/images/5/58/Snail.png", desc: "65г. Живет в спиральной раковине.", detailRow: "🦀 Крабовая ловушка | Пресная вода | 13% шанс" },
+    { icon: "fas fa-crab", name: "Литорина", img: "https://stardewvalleywiki.com/mediawiki/images/d/dd/Periwinkle.png", desc: "20г. Крошечная береговая улитка.", detailRow: "🦀 Крабовая ловушка | Пресная вода | 21,45% шанс" },
+    
+    // ЛЕГЕНДАРНАЯ РЫБА
+    { icon: "fas fa-fish", name: "Багрянник", img: "https://stardewvalleywiki.com/mediawiki/images/d/dc/Crimsonfish.png", desc: "1500г. Легендарная рыба. Обитает в глубинах океана.", detailRow: "🏆 Восточный пирс пляжа | Любое время | Лето | Требует уровень 5 | Сложность: 95" },
+    { icon: "fas fa-fish", name: "Морской чёрт", img: "https://stardewvalleywiki.com/mediawiki/images/b/bf/Angler.png", desc: "900г. Легендарная рыба. Приманивает жертву свечением.", detailRow: "🏆 Севернее ДжоджаМарт | Любое время | Осень | Требует уровень 3 | Сложность: 85" },
+    { icon: "fas fa-fish", name: "Легенда", img: "https://stardewvalleywiki.com/mediawiki/images/1/10/Legend.png", desc: "5000г. Царь среди рыб! Говорили, его невозможно поймать.", detailRow: "🏆 Горное озеро | Любое время | Весна | Дождь | Требует уровень 10 | Сложность: 110" },
+    { icon: "fas fa-fish", name: "Ледорыб", img: "https://stardewvalleywiki.com/mediawiki/images/f/fd/Glacierfish.png", desc: "1000г. Легендарная рыба. Любит гнездиться под льдинами.", detailRow: "🏆 Южная точка леса (впадение реки) | Любое время | Зима | Требует уровень 6 | Сложность: 100" },
+    { icon: "fas fa-fish", name: "Карп-мутант", img: "https://stardewvalleywiki.com/mediawiki/images/c/cb/Mutant_Carp.png", desc: "1000г. Легендарная рыба. Странная вода превратила его в чудовище.", detailRow: "🏆 Канализация | Любое время | Все сезоны | Любая погода | Сложность: 80" }
+],
+        minerals: [
+    { icon: "fas fa-gem", name: "Изумруд", img: "https://stardewvalleywiki.com/mediawiki/images/6/6a/Emerald.png", desc: "250г. Ярко-зеленый драгоценный камень.", detailRow: "💎 Месторождение изумруда | Шахта | ❤️ Любит: Пенни, Клинт, Дварф, Эмили" },
+    { icon: "fas fa-gem", name: "Аквамарин", img: "https://stardewvalleywiki.com/mediawiki/images/a/a2/Aquamarine.png", desc: "180г. Блестящий сине-зеленый камень.", detailRow: "💎 Месторождение аквамарина | Шахта | ❤️ Любит: Клинт, Дварф, Эмили" },
+    { icon: "fas fa-gem", name: "Рубин", img: "https://stardewvalleywiki.com/mediawiki/images/a/a9/Ruby.png", desc: "250г. Насыщенный цвет и красивый блеск.", detailRow: "💎 Месторождение рубина | Шахта | ❤️ Любит: Клинт, Дварф, Эмили" },
+    { icon: "fas fa-gem", name: "Аметист", img: "https://stardewvalleywiki.com/mediawiki/images/2/2e/Amethyst.png", desc: "100г. Фиолетовая разновидность кварца.", detailRow: "💎 Месторождение аметиста | Шахта | ❤️ Любит: Абигейл, Клинт, Дварф, Эмили" },
+    { icon: "fas fa-gem", name: "Топаз", img: "https://stardewvalleywiki.com/mediawiki/images/a/a5/Topaz.png", desc: "80г. Распространенный, но очень красивый камень.", detailRow: "💎 Месторождение топаза | Шахта | ❤️ Любит: Клинт, Дварф, Эмили" },
+    { icon: "fas fa-gem", name: "Нефрит", img: "https://stardewvalleywiki.com/mediawiki/images/7/7e/Jade.png", desc: "200г. Бледно-зеленый поделочный камень.", detailRow: "💎 Месторождение нефрита | Синие слаймы | ❤️ Любит: Клинт, Дварф, Эмили" },
+    { icon: "fas fa-gem", name: "Алмаз", img: "https://stardewvalleywiki.com/mediawiki/images/e/ea/Diamond.png", desc: "750г. Редкий и дорогой камень.", detailRow: "💎 Месторождение алмаза | Шахта/Череп | ❤️ Любят: Эвелин, Гас, Джоди, Кробус, Марни, Мару, Пенни, Вилли" },
+    { icon: "fas fa-gem", name: "Радужный осколок", img: "https://stardewvalleywiki.com/mediawiki/images/5/56/Prismatic_Shard.png", desc: "2000г. Редчайшее вещество неизвестного происхождения.", detailRow: "🌈 Иридиевая жила (4%) | Загадочный камень | Омнижеода | ❤️ Лучший подарок для всех (кроме Хэйли)" },
+    { icon: "fas fa-gem", name: "Кварц", img: "https://stardewvalleywiki.com/mediawiki/images/c/cf/Quartz.png", desc: "25г. Прозрачный кристалл в пещерах и шахтах.", detailRow: "⛏️ Шахта 1-120 | Каменный голем (10%) | 🔧 Очищенный кварц" },
+    { icon: "fas fa-gem", name: "Земляной кристалл", img: "https://stardewvalleywiki.com/mediawiki/images/7/74/Earth_Crystal.png", desc: "50г. Смолистое вещество ближе к поверхности.", detailRow: "⛏️ Шахта 1-39 | Копашка (10%) | Жеода | 🔧 Майонезный автомат" },
+    { icon: "fas fa-gem", name: "Замерзшая слеза", img: "https://stardewvalleywiki.com/mediawiki/images/e/ec/Frozen_Tear.png", desc: "75г. Кристалл — замерзшая слеза йети.", detailRow: "⛏️ Шахта 40-79 | Морозная жеода | Пыльный дух (2%) | ❤️ Любит Себастиан" },
+    { icon: "fas fa-gem", name: "Огненный кварц", img: "https://stardewvalleywiki.com/mediawiki/images/5/5b/Fire_Quartz.png", desc: "100г. Светящийся красный кристалл у лавы.", detailRow: "⛏️ Шахта 80-120 | Магма-жеода | 🔧 Пресс для яиц слаймов" },
+    { icon: "fas fa-gem", name: "Тигровый глаз", img: "https://stardewvalleywiki.com/mediawiki/images/6/6e/Tigerseye.png", desc: "275г. Полоски золота придают теплый блеск.", detailRow: "📦 Магма-жеода | Омнижеода | ❤️ Любит Сэм" },
+    { icon: "fas fa-gem", name: "Опал", img: "https://stardewvalleywiki.com/mediawiki/images/3/3c/Opal.png", desc: "150г. Отражает свет радугой.", detailRow: "📦 Морозная жеода | Омнижеода" },
+    { icon: "fas fa-gem", name: "Огненный опал", img: "https://stardewvalleywiki.com/mediawiki/images/6/60/Fire_Opal.png", desc: "350г. Красные пятнышки.", detailRow: "📦 Магма-жеода | Омнижеода" },
+    { icon: "fas fa-gem", name: "Алямит", img: "https://stardewvalleywiki.com/mediawiki/images/7/7c/Alamite.png", desc: "150г. Особенное свечение.", detailRow: "📦 Жеода | Омнижеода" },
+    { icon: "fas fa-gem", name: "Биксит", img: "https://stardewvalleywiki.com/mediawiki/images/9/98/Bixite.png", desc: "300г. Темный металлический минерал.", detailRow: "📦 Магма-жеода | Омнижеода | Черный слайм" },
+    { icon: "fas fa-gem", name: "Барит", img: "https://stardewvalleywiki.com/mediawiki/images/a/aa/Baryte.png", desc: "50г. Похож на пустынную розу.", detailRow: "📦 Магма-жеода | Омнижеода" },
+    { icon: "fas fa-gem", name: "Эринит", img: "https://stardewvalleywiki.com/mediawiki/images/6/6b/Aerinite.png", desc: "125г. Удивительно легкие кристаллы.", detailRow: "📦 Морозная жеода | Омнижеода" },
+    { icon: "fas fa-gem", name: "Кальцит", img: "https://stardewvalleywiki.com/mediawiki/images/9/97/Calcite.png", desc: "75г. Желтый кристалл с блестящими вкраплениями.", detailRow: "📦 Жеода | Омнижеода" },
+    { icon: "fas fa-gem", name: "Доломит", img: "https://stardewvalleywiki.com/mediawiki/images/d/d4/Dolomite.png", desc: "300г. В коралловых рифах у подводных вулканов.", detailRow: "📦 Магма-жеода | Омнижеода" },
+    { icon: "fas fa-gem", name: "Эсперит", img: "https://stardewvalleywiki.com/mediawiki/images/a/aa/Esperite.png", desc: "100г. Светится зеленым.", detailRow: "📦 Морозная жеода | Омнижеода" },
+    { icon: "fas fa-gem", name: "Фторопатит", img: "https://stardewvalleywiki.com/mediawiki/images/4/4a/Fluorapatite.png", desc: "200г. В малом количестве в человеческих зубах.", detailRow: "📦 Морозная жеода | Омнижеода" },
+    { icon: "fas fa-gem", name: "Геминит", img: "https://stardewvalleywiki.com/mediawiki/images/5/54/Geminite.png", desc: "150г. В ярких скоплениях.", detailRow: "📦 Морозная жеода | Омнижеода" },
+    { icon: "fas fa-gem", name: "Гельвин", img: "https://stardewvalleywiki.com/mediawiki/images/3/3f/Helvite.png", desc: "450г. Треугольная призма.", detailRow: "📦 Магма-жеода | Омнижеода" },
+    { icon: "fas fa-gem", name: "Джамборит", img: "https://stardewvalleywiki.com/mediawiki/images/4/4b/Jamborite.png", desc: "150г. Кажется почти пушистым.", detailRow: "📦 Жеода | Омнижеода" },
+    { icon: "fas fa-gem", name: "Ягоит", img: "https://stardewvalleywiki.com/mediawiki/images/c/c3/Jagoite.png", desc: "115г. Красиво блестит.", detailRow: "📦 Жеода | Омнижеода" },
+    { icon: "fas fa-gem", name: "Кианит", img: "https://stardewvalleywiki.com/mediawiki/images/e/e4/Kyanite.png", desc: "250г. Грани гладкие, будто стекло.", detailRow: "📦 Морозная жеода | Омнижеода" },
+    { icon: "fas fa-gem", name: "Лунарит", img: "https://stardewvalleywiki.com/mediawiki/images/0/06/Lunarite.png", desc: "200г. Белые сферы с кратерами.", detailRow: "📦 Морозная жеода | Омнижеода" },
+    { icon: "fas fa-gem", name: "Малахит", img: "https://stardewvalleywiki.com/mediawiki/images/a/ad/Malachite.png", desc: "100г. Поделочный камень для зеленой краски.", detailRow: "📦 Жеода | Омнижеода" },
+    { icon: "fas fa-gem", name: "Нептунит", img: "https://stardewvalleywiki.com/mediawiki/images/0/05/Neptunite.png", desc: "400г. Черный как смоль кристалл.", detailRow: "📦 Магма-жеода | Омнижеода | Черный слайм" },
+    { icon: "fas fa-gem", name: "Лемонстон", img: "https://stardewvalleywiki.com/mediawiki/images/3/31/Lemon_Stone.png", desc: "200г. Дварфийский деликатес.", detailRow: "📦 Магма-жеода | Омнижеода | ❤️ Любит Дварф" },
+    { icon: "fas fa-gem", name: "Некоит", img: "https://stardewvalleywiki.com/mediawiki/images/5/53/Nekoite.png", desc: "80г. Тонкие осколки в розовый лужок.", detailRow: "📦 Жеода | Омнижеода" },
+    { icon: "fas fa-gem", name: "Орпимент", img: "https://stardewvalleywiki.com/mediawiki/images/4/41/Orpiment.png", desc: "80г. Высокотоксичный минерал.", detailRow: "📦 Жеода | Омнижеода" },
+    { icon: "fas fa-gem", name: "Окаменелый слайм", img: "https://stardewvalleywiki.com/mediawiki/images/2/24/Petrified_Slime.png", desc: "120г. Около ста тысяч лет.", detailRow: "📦 Жеода | Омнижеода | Слаймовый шар" },
+    { icon: "fas fa-gem", name: "Громовое яйцо", img: "https://stardewvalleywiki.com/mediawiki/images/1/14/Thunder_Egg.png", desc: "100г. Духи грома кидались ими.", detailRow: "📦 Жеода | Омнижеода" },
+    { icon: "fas fa-gem", name: "Пирит", img: "https://stardewvalleywiki.com/mediawiki/images/6/64/Pyrite.png", desc: "120г. Кошачье золото.", detailRow: "📦 Морозная жеода | Омнижеода" },
+    { icon: "fas fa-gem", name: "Океаниум", img: "https://stardewvalleywiki.com/mediawiki/images/f/f1/Ocean_Stone.png", desc: "220г. Мозаики древних русалок.", detailRow: "📦 Морозная жеода | Омнижеода" },
+    { icon: "fas fa-gem", name: "Призрачный кристалл", img: "https://stardewvalleywiki.com/mediawiki/images/d/d0/Ghost_Crystal.png", desc: "200г. Холодная аура вокруг.", detailRow: "📦 Морозная жеода | Омнижеода" },
+    { icon: "fas fa-gem", name: "Яшма", img: "https://stardewvalleywiki.com/mediawiki/images/9/9b/Jasper.png", desc: "150г. Будто светится после полировки.", detailRow: "📦 Магма-жеода | Омнижеода" },
+    { icon: "fas fa-gem", name: "Целестин", img: "https://stardewvalleywiki.com/mediawiki/images/1/19/Celestine.png", desc: "125г. Из него были кости ранних форм жизни.", detailRow: "📦 Жеода | Омнижеода" },
+    { icon: "fas fa-gem", name: "Мрамор", img: "https://stardewvalleywiki.com/mediawiki/images/8/82/Marble.png", desc: "110г. Для скульптуры и архитектуры.", detailRow: "📦 Морозная жеода | Омнижеода | 🔧 Мраморный светильник" },
+    { icon: "fas fa-gem", name: "Песчаник", img: "https://stardewvalleywiki.com/mediawiki/images/d/d6/Sandstone.png", desc: "60г. Красные и коричневые полоски.", detailRow: "📦 Жеода | Омнижеода" },
+    { icon: "fas fa-gem", name: "Гранит", img: "https://stardewvalleywiki.com/mediawiki/images/4/4a/Granite.png", desc: "75г. Пятнистый минерал для строительства.", detailRow: "📦 Жеода | Омнижеода" },
+    { icon: "fas fa-gem", name: "Базальт", img: "https://stardewvalleywiki.com/mediawiki/images/2/22/Basalt.png", desc: "175г. Образуется возле раскаленной магмы.", detailRow: "📦 Магма-жеода | Омнижеода" },
+    { icon: "fas fa-gem", name: "Известняк", img: "https://stardewvalleywiki.com/mediawiki/images/4/4e/Limestone.png", desc: "15г. Крайне распространенный камень.", detailRow: "📦 Жеода | Омнижеода" },
+    { icon: "fas fa-gem", name: "Талькохлорит", img: "https://stardewvalleywiki.com/mediawiki/images/8/81/Soapstone.png", desc: "120г. Для резьбы по камню.", detailRow: "📦 Морозная жеода | Омнижеода" },
+    { icon: "fas fa-gem", name: "Гематит", img: "https://stardewvalleywiki.com/mediawiki/images/b/b1/Hematite.png", desc: "150г. Железный минерал с магнитными свойствами.", detailRow: "📦 Морозная жеода | Омнижеода" },
+    { icon: "fas fa-gem", name: "Аргиллит", img: "https://stardewvalleywiki.com/mediawiki/images/5/52/Mudstone.png", desc: "25г. Из древней грязи или глины.", detailRow: "📦 Жеода | Омнижеода" },
+    { icon: "fas fa-gem", name: "Обсидиан", img: "https://stardewvalleywiki.com/mediawiki/images/2/23/Obsidian.png", desc: "200г. Вулканическое стекло.", detailRow: "📦 Магма-жеода | Омнижеода | ❤️ Любит Себастиан" },
+    { icon: "fas fa-gem", name: "Сланец", img: "https://stardewvalleywiki.com/mediawiki/images/9/97/Slate.png", desc: "85г. Водостойкий, для шифера.", detailRow: "📦 Жеода | Омнижеода" },
+    { icon: "fas fa-gem", name: "Камень феи", img: "https://stardewvalleywiki.com/mediawiki/images/d/d9/Fairy_Stone.png", desc: "250г. Из костей древних фей.", detailRow: "📦 Морозная жеода | Омнижеода" },
+    { icon: "fas fa-gem", name: "Звездные осколки", img: "https://stardewvalleywiki.com/mediawiki/images/3/3f/Star_Shards.png", desc: "500г. Микроскопическая структура неестественно регулярная.", detailRow: "📦 Магма-жеода | Омнижеода" }
+],
+        monsters: [
+            { icon: "fas fa-skull-crossbones",img:"https://stardewvalleywiki.com/mediawiki/images/thumb/7/7b/Green_Slime.png/24px-Green_Slime.png", name: "Зелёный слайм", desc: "Хп 24, урон 6-8. Выпадает слизь.", detailRow: "Шахта 1-39" },
+            { icon: "fas fa-skull-crossbones",name: "Синий слайм", img:"https://stardewvalleywiki.com/mediawiki/images/thumb/9/9d/Frost_Jelly.png/24px-Frost_Jelly.png",desc: "Хп 40, урон 8. Выпадает слизь.", detailRow: "Шахта 41-79" },
+            { icon: "fas fa-skull-crossbones",name: "Красный слайм", img:"https://stardewvalleywiki.com/mediawiki/images/thumb/b/ba/Red_Sludge.png/24px-Red_Sludge.png",desc: "Хп 60, урон 10. Выпадает слизь.", detailRow: "Шахта 81-119" },
+            { icon: "fas fa-skull-crossbones",name: "Фиолетовый слайм",img:"https://stardewvalleywiki.com/mediawiki/images/thumb/2/27/Purple_Slime.png/24px-Purple_Slime.png",desc: "Хп 120, урон 16. Выпадает слизь.", detailRow: "Пещера Черепа" },
+            { icon: "fas fa-skull-crossbones",name: "Летучая мышь",img:"https://stardewvalleywiki.com/mediawiki/images/thumb/a/ad/Bat.png/24px-Bat.png", desc: "Хп 24, урон 6.", detailRow: "Шахта 1-39" },
+            { icon: "fas fa-skull-crossbones", name: "Морозная летучая мышь",img:"https://stardewvalleywiki.com/mediawiki/images/thumb/3/36/Frost_Bat.png/24px-Frost_Bat.png", desc: "Хп 36, урон 7.", detailRow: "Шахта 41-79" },
+            { icon: "fas fa-skull-crossbones",name: "Лавовая летучая мышь", img:"https://stardewvalleywiki.com/mediawiki/images/thumb/c/c5/Lava_Bat.png/24px-Lava_Bat.png",desc: "Хп 80, урон 15.", detailRow: "Шахта 81-119" },
+            { icon: "fas fa-skull-crossbones",name: "Пыльный дух", img:"https://stardewvalleywiki.com/mediawiki/images/thumb/9/9a/Dust_Sprite.png/24px-Dust_Sprite.png",desc: "Хп 40, урон 6. Выпадает уголь.", detailRow: "Шахта 41-79" },
+            { icon: "fas fa-skull-crossbones",name: "Призрак",img:"https://stardewvalleywiki.com/mediawiki/images/thumb/a/ab/Ghost.png/24px-Ghost.png", desc: "Хп 96, урон 12. Выпадает солнечная эссенция.", detailRow: "Шахта 41-79" },
+            { icon: "fas fa-skull-crossbones",name: "Скелет",img:"https://stardewvalleywiki.com/mediawiki/images/thumb/2/23/Skeleton.png/24px-Skeleton.png", desc: "Хп 140, урон 10.", detailRow: "Шахта 71-79" },
+            { icon: "fas fa-skull-crossbones",name: "Теневой воротила",img:"https://stardewvalleywiki.com/mediawiki/images/thumb/e/e0/Shadow_Brute.png/24px-Shadow_Brute.png", desc: "Хп 120, урон 15. Выпадает эссенция пустоты.", detailRow: "Шахта 81-119" },
+            { icon: "fas fa-skull-crossbones",name: "Шаман теней",img:"https://stardewvalleywiki.com/mediawiki/images/thumb/1/11/Shadow_Shaman.png/24px-Shadow_Shaman.png", desc: "Хп 80, урон 8. Телепортируется.", detailRow: "Шахта 81-119" },
+            { icon: "fas fa-skull-crossbones",name: "Змей", img:"https://stardewvalleywiki.com/mediawiki/images/thumb/8/89/Serpent.png/24px-Serpent.png",desc: "Хп 150, урон 23. Опасный летающий враг.", detailRow: "Пещера Черепа" },
+            { icon: "fas fa-skull-crossbones",name: "Мумия", img:"https://stardewvalleywiki.com/mediawiki/images/thumb/7/70/Mummy.png/24px-Mummy.png",desc: "Хп 260, урон 30. Воскресает, нужно взорвать бомбой.", detailRow: "Пещера Черепа" },
+            { icon: "fas fa-skull-crossbones",name: "Перечный динозавр",img:"https://stardewvalleywiki.com/mediawiki/images/thumb/6/67/Pepper_Rex.png/24px-Pepper_Rex.png", desc: "Хп 250, урон 20. Выпадает яйцо динозавра.", detailRow: "Пещера Черепа" },
+            { icon: "fas fa-skull-crossbones",name: "Иридиевая летучая мышь",img:"https://stardewvalleywiki.com/mediawiki/images/thumb/d/d5/Iridium_Bat.png/24px-Iridium_Bat.png", desc: "Хп 200, урон 20. Выпадает иридий.", detailRow: "Пещера Черепа" }
+        ],
+       locations: [
+            { icon: "fas fa-city", name: "Город Пеликан",img:"https://stardewvalleywiki.com/mediawiki/images/thumb/2/25/Pelican_Town.png/600px-Pelican_Town.png", desc: "Центральная деревня, где живут большинство жителей. Магазин Пьера, салун, музей." },
+            { icon: "fas fa-tractor", name: "Ферма",img:"https://stardewvalleywiki.com/mediawiki/images/9/90/All_Farm_Map_Icon.png", desc: "Ваша ферма. Можно выбрать тип: стандартная, лесная, горная, речная, пустыня, глушь, пляжная." },
+            { icon: "fas fa-mountain", name: "Шахта",img:"https://stardewvalleywiki.com/mediawiki/images/c/cb/MinesEntrance.png", desc: "120 уровней. Руда, монстры, сокровища. На 120 уровне — скелетный ключ." },
+            { icon: "fas fa-dragon", name: "Пещера Черепа", img:"https://stardewvalleywiki.com/mediawiki/images/thumb/2/2c/Skullkeyentrance.jpg/300px-Skullkeyentrance.jpg",desc: "Бесконечные уровни в пустыне. Иридий, редкие монстры, драгоценные камни." },
+            { icon: "fas fa-umbrella-beach", name: "Имбирный остров",img:"https://stardewvalleywiki.com/mediawiki/images/thumb/e/e4/Ginger_Island.png/400px-Ginger_Island.png", desc: "Тропическая локация. Вулкан, орехи, новые культуры, персонажи." },
+            { icon: "fas fa-tree", name: "Тайный лес",img:"https://stardewvalleywiki.com/mediawiki/images/9/9c/SecretWoods.png", desc: "К юго-западу от фермы. Дикоросы, пруд, старый мастер Канноли." },
+            { icon: "fas fa-sun", name: "Пустыня Калико",img:"https://stardewvalleywiki.com/mediawiki/images/thumb/d/df/Desert_Trader.png/200px-Desert_Trader.png", desc: "Доступна после ремонта автобуса. Оазис, пещера Черепа, казино." },
+            { icon: "fas fa-mountain", name: "Горы",img:"https://stardewvalleywiki.com/mediawiki/images/thumb/b/b5/The_Mountain.png/500px-The_Mountain.png", desc: "Северная часть. Горное озеро, Столярная мастерская, железная дорога." },
+            { icon: "fas fa-water", name: "Пляж",img:"https://stardewvalleywiki.com/mediawiki/images/thumb/e/e4/Beach_Overview.jpg/400px-Beach_Overview.jpg", desc: "Южная часть. Рыбалка, док Вилли, ночной рынок зимой." },
+            { icon: "fas fa-toilet", name: "Канализация",img:"https://stardewvalleywiki.com/mediawiki/images/thumb/1/11/KrobusInSewer.png/146px-KrobusInSewer.png", desc: "Доступна после получения ключа от Кробуса. Там же живёт Кробус." },
+            { icon: "fas fa-bug", name: "Логово жуков-мутантов",img:"https://stardewvalleywiki.com/mediawiki/images/thumb/4/47/Mutant_Bug_Lair.png/320px-Mutant_Bug_Lair.png", desc: "В канализации. Мутировавшие личинки и мухи." },
+            { icon: "fas fa-hammer", name: "Карьер",img:"https://stardewvalleywiki.com/mediawiki/images/thumb/2/29/Quarry_tiles.png/300px-Quarry_tiles.png", desc: "К северо-востоку от гор. Камни, руда, месторождения." },
+            { icon: "fas fa-skull", name: "Болото ведьмы",img:"https://stardewvalleywiki.com/mediawiki/images/thumb/9/9f/Witch%27s_Swamp.png/500px-Witch%27s_Swamp.png", desc: "После задания тёмный талисман. Хижина ведьмы, приспешник." },
+            { icon: "fas fa-fire", name: "Подземелье вулкана",img:"https://stardewvalleywiki.com/mediawiki/images/thumb/d/d3/VolcanoDungeon_Entryway.png/300px-VolcanoDungeon_Entryway.png", desc: "На Имбирном острове. 10 уровней, лава, редкие монстры." }
+        ],
+        mods: [
+            { icon: "fas fa-expand-alt", name: "Stardew Valley Expanded", img:"https://avatars.mds.yandex.net/i?id=85ce37349c5a3af2c009863d5a525b74dee1f895-3986788-images-thumbs&n=13",desc: "Новые локации, персонажи (Клэр, Виктор), квесты." },
+            { icon: "fas fa-mountain", name: "Ridgeside Village",img:"https://avatars.mds.yandex.net/i?id=2514ba6e3e4956fbc1afee0a5dd24118f1348dbf-9065974-images-thumbs&n=13", desc: "Деревня Риджсайд, 50+ персонажей, Ленни — сестра мэра." },
+            { icon: "fas fa-map", name: "East Scarp",img:"https://avatars.mds.yandex.net/i?id=4d75c9fef1f17614a399c2272b11bb68a2b85bdf-12617026-images-thumbs&n=13", desc: "Персонажи: Помощник, Бэррон, Гектор, Джульетта, Тристан." }
+        ],
+        
+        activities: [
+            { icon: "fas fa-seedling", name: "🌾 Земледелие",img:"https://avatars.mds.yandex.net/i?id=f05776f54db2e528e2bec915a2de6d30c3a402bf-12247697-images-thumbs&n=13", desc: "Посадка и выращивание культур. Сбор урожая, создание гигантских культур, использование удобрений." },
+            { icon: "fas fa-fish", name: "🎣 Рыбалка",img:"https://avatars.mds.yandex.net/i?id=95e38ff70a5baa72b46a98707fb0a79e_l-8710005-images-thumbs&n=13", desc: "Ловля рыбы в океане, реке, озере и шахтах. Легендарная рыба, крабовые ловушки." },
+            { icon: "fas fa-pickaxe", name: "⛏️ Добыча руды",img:"https://avatars.mds.yandex.net/i?id=96683aa1d8e291300dff650b32ebd6ae49314496-5869863-images-thumbs&n=13", desc: "Исследование шахт и Пещеры Черепа. Добыча руды, драгоценных камней." },
+            { icon: "fas fa-heart", name: "🤝 Дружба и романтика", img:"https://avatars.mds.yandex.net/i?id=beb345b1abd649d7c304dc64e165368c4645815d-5220043-images-thumbs&n=13",desc: "Общение с жителями, подарки, события. Возможность женитьбы и рождения детей." },
+            { icon: "fas fa-hammer", name: "🏠 Крафт и строительство", img:"https://avatars.mds.yandex.net/i?id=041980293d747172fb3ab1f1adb403d0f72547f9-6377202-images-thumbs&n=13",desc: "Создание предметов, построек у Робин, улучшение инструментов." },
+            { icon: "fas fa-utensils", name: "🍳 Готовка", img:"https://avatars.mds.yandex.net/i?id=68b70c8b3399f3c3f84f8484c188c737bc52547e-6494634-images-thumbs&n=13",desc: "Приготовление блюд из собранных продуктов. Баффы к навыкам." },
+            { icon: "fas fa-paw", name: "🐄 Животноводство",img:"https://avatars.mds.yandex.net/i?id=0a4ef456bd54cc16c3f4219b9b2456e077b9cd92-5229425-images-thumbs&n=13", desc: "Разведение кур, коров, коз, свиней. Сбор молока, яиц, трюфелей." },
+            { icon: "fas fa-tree", name: "🌲 Собирательство", img:"https://avatars.mds.yandex.net/i?id=aa4fe91af4ca4d34c0f2a5131e731a688082eec2-7545000-images-thumbs&n=13",desc: "Сбор дикоросов, ягод, грибов, сока с деревьев." },
+            { icon: "fas fa-gem", name: "💎 Коллекционирование",img:"https://avatars.mds.yandex.net/i?id=43a4fb1391ef16a7490aa3ea9e8412595ce06e3c-9123854-images-thumbs&n=13", desc: "Поиск минералов, артефактов для музея. Награды от Гюнтера." },
+            { icon: "fas fa-dragon", name: "⚔️ Бой с монстрами",img:"https://avatars.mds.yandex.net/i?id=223f6f257daa74cab4c12844c564b27609400145-12935956-images-thumbs&n=13", desc: "Убийство монстров в шахтах. Задания от Гильдии искателей приключений." }
+        ],
+        jojaClubHistory: [
+            { icon: "fas fa-tree", name: "🌳 Клуб (Community Center)",img:"https://avatars.mds.yandex.net/i?id=554f24fb5c1dd32ac9f5420c44e61f85741c544d-5384577-images-thumbs&n=13", desc: "Заброшенное здание, которое восстанавливают Джунимо. Выполняйте узелки с предметами, чтобы чинить мосты, теплицу, автобус. Награда: дружба с жителями, кинотеатр." },
+            { icon: "fas fa-building", name: "🏢 ДжоджаМарт (JojaMart)",img:"https://avatars.mds.yandex.net/i?id=df1e51a68568a746a8f10a21ad439fd84b035723-12471765-images-thumbs&n=13", desc: "Корпорация, которая хочет захватить город. Выкупите членство за 5000г и покупайте улучшения за золото. Награда: автомат с газировкой, золотой попугай на острове." },
+            { icon: "fas fa-balance-scale", name: "⚖️ Выбор пути",img:"https://avatars.mds.yandex.net/i?id=8ef199e09fb18e41df75ed9263ca4af198eda3d1-6361230-images-thumbs&n=13", desc: "Вы можете выбрать только один путь. Клуб — традиционный, с душой. Джоджа — быстрый, за деньги. Путь влияет на финальную сцену." },
+            { icon: "fas fa-film", name: "🎬 Кинотеатр",img:"https://avatars.mds.yandex.net/i?id=85c59b99876d7c64f98d06d7b266fc6393555267a6422aef-5253128-images-thumbs&n=13", desc: "Появляется после выполнения всех узелков Клуба или покупки всех улучшений Джоджа. Билеты — 1000г, можно приглашать жителей." }
+        ],
+        festivals: [
+            { icon: "fas fa-egg", name: "🥚 Яичный фестиваль",img:"https://avatars.mds.yandex.net/i?id=369fa1b727a4378b6a092870b26aa6ffa106fc2e-10640589-images-thumbs&n=13", detailRow: "Весна 13, 9:00-14:00", desc: "Охота за яйцами. Нужно собрать 9 яиц за 50 секунд.", gift: "Победа: соломенная шляпа. В киоске: семена клубники." },
+            { icon: "fas fa-sun", name: "🏜️ Пустынный фестиваль",img:"https://avatars.mds.yandex.net/i?id=0885a2238fc09c9d70e7e52a42325d1c4308a4c9-8988469-images-thumbs&n=13", detailRow: "Весна 15-17, 10:00-2:00", desc: "Гонки, задания, магазины. Можно получить новый наряд от Эмили." },
+            { icon: "fas fa-feather-alt", name: "🌸 Цветочные танцы",img:"https://avatars.mds.yandex.net/i?id=46c488b368b06529cadcb714050a0e5fd936deb3-5265420-images-thumbs&n=13", detailRow: "Весна 24, 9:00-14:00", desc: "Танец с холостяком/холостячкой при 4+ сердечках.", gift: "Увеличение дружбы на 1 сердечко." },
+            { icon: "fas fa-umbrella-beach", name: "🍲 Луау",img:"https://avatars.mds.yandex.net/i?id=9e8d9a17e2bb2f461e9cc5794e8d8c7c60040bc8-8356716-images-thumbs&n=13", detailRow: "Лето 11, 9:00-14:00", desc: "Общий суп. Бросьте ингредиент в суп губернатора.", gift: "Влияние на дружбу со всеми жителями." },
+            { icon: "fas fa-fish", name: "🎣 Форелевый турнир", img:"https://avatars.mds.yandex.net/i?id=618a7aca7285ac594ce1e45f691603a668260fca-12820356-images-thumbs&n=13",detailRow: "Лето 20-21, 6:10-2:00", desc: "Ловля радужной форели. С каждой рыбы — шанс получить золотой ярлык.", gift: "Набор с палаткой, панама." },
+            { icon: "fas fa-moon", name: "🌙 Танец полуночных медуз", img:"https://avatars.mds.yandex.net/i?id=9c3f88594917cae1bde45ba7a85fd511-7054229-images-thumbs&n=13",detailRow: "Лето 28, 22:00-00:00", desc: "Наблюдение за мигрирующими медузами." },
+            { icon: "fas fa-gamepad", name: "🎡 Ярмарка долины Стардью",img:"https://avatars.mds.yandex.net/i?id=62ae36c0511b6be31b8dc702001a42dd-5904886-images-thumbs&n=13", detailRow: "Осень 16, 9:00-15:00", desc: "Игры, выставка фермерских продуктов.", gift: "Звёздные жетоны → звёздная капля." },
+            { icon: "fas fa-ghost", name: "🎃 День всех духов",img:"https://avatars.mds.yandex.net/i?id=cf212ff2085d66d4ba386d316ba47d21abc4b354-4011753-images-thumbs&n=13", detailRow: "Осень 27, 22:00-23:50", desc: "Лабиринт, поиск золотой тыквы.", gift: "Золотая тыква или призовой билет." },
+            { icon: "fas fa-icicles", name: "⛸️ Ледовый праздник",img:"https://avatars.mds.yandex.net/i?id=1957eaf6c27cbb43001c18f2a98886baead4b6d7-9106782-images-thumbs&n=13", detailRow: "Зима 8, 9:00-14:00", desc: "Соревнование по подлёдному лову.", gift: "Бескозырка, рыболовные снасти." },
+            { icon: "fas fa-fish", name: "🦑 Кальмарофест", img:"https://avatars.mds.yandex.net/i?id=6638fa5eaad2a7888aea547c2e05c8a85cbffe03-4826642-images-thumbs&n=13",detailRow: "Зима 12-13, 6:10-2:00", desc: "Ловля кальмаров.", gift: "Картина «Малыш-кальмар», шапка-кальмар." },
+            { icon: "fas fa-ship", name: "⛴️ Ночной рынок",img:"https://avatars.mds.yandex.net/i?id=3a1dca7a525455d3a8259b31de11094d876ea8ed-10385057-images-thumbs&n=13", detailRow: "Зима 15-17, 17:00-2:00", desc: "Торговцы, подводная лодка, шоу русалок.", gift: "Редкая рыба." },
+            { icon: "fas fa-gift", name: "🎄 Пир Зимней звезды", img:"https://avatars.mds.yandex.net/i?id=c60a776c0087719c48fd352fce612df986466e75-8744112-images-thumbs&n=13",detailRow: "Зима 25, 9:00-14:00", desc: "Тайный обмен подарками.", gift: "Подарок от тайного друга." }
+        ]
+    };
+        // ========== СЕКРЕТЫ И ПАСХАЛКИ ==========
+    const secretsData = [
+        { icon: "fas fa-dog", name: "Собака-конура", desc: "Рядом с домом Алекса есть собачья конура. Если долго смотреть в дыру — появятся красные глаза пса Дасти.", detailRow: "Нажмите на конуру несколько раз" },
+        { icon: "fas fa-tree", name: "Тайный лес", desc: "Вход в Тайный лес скрыт за большим бревном. Нужен железный топор, чтобы пройти.", detailRow: "Локация: юго-запад от фермы" },
+        { icon: "fas fa-sun", name: "Жёлтое мороженое", desc: "В салуне есть игра «Джунимо Карт». За достижение определённого счёта вы получите статуэтку.", detailRow: "Секретная награда" },
+        { icon: "fas fa-crown", name: "Статуя дедушки", desc: "Если нажать на свечу после оценки дедушки, статуя даст радужный осколок.", detailRow: "После 3-го года" },
+        { icon: "fas fa-cat", name: "Кошка-питомец", desc: "Если гладить кошку 1000 раз, она начнёт мяукать чаще и приносить подарки.", detailRow: "Секретный лояльность" },
+        { icon: "fas fa-tv", name: "Таинственный телеканал", desc: "По средам вечером на 13-м канале показывают странную передачу с кодом.", detailRow: "Подсказка для казино" },
+        { icon: "fas fa-robot", name: "Секретная комната", desc: "В доме Пьера есть склад. В нём можно найти письмо от Морриса.", detailRow: "Юго-восточная комната" },
+        { icon: "fas fa-heart", name: "Сердце Алекса", desc: "Если дать Алексу пылесос, он скажет: «Ты шутишь?» — это пасхалка к игре Portal.", detailRow: "Подарок-пасхалка" },
+        { icon: "fas fa-ghost", name: "Призраки в шахтах", desc: "На 90-м уровне есть шанс встретить призрака, который шепчет имя игрока.", detailRow: "Редкое явление" },
+        { icon: "fas fa-gamepad", name: "Конец игры", desc: "Если ввести код в казино, можно получить статуэтку «Игровой автомат» для дома.", detailRow: "Секретный код" }
+    ];
+
+    const achievementsData = [
+        { icon: "fas fa-tractor", name: "🌾 Поликультура", desc: "Отгрузите по 15 штук каждой культуры.", reward: "Награда: статуя «Сборщик урожая»" },
+        { icon: "fas fa-seedling", name: "🌽 Монокультура", desc: "Отгрузите 300 штук одной культуры.", reward: "Награда: золотая статуя культуры" },
+        { icon: "fas fa-fish", name: "🐟 Мастер рыбной ловли", desc: "Поймайте все виды рыбы (включая легендарную).", reward: "Награда: супер-наживка" },
+        { icon: "fas fa-gem", name: "💎 Полная коллекция", desc: "Соберите все минералы и артефакты в музее.", reward: "Награда: ковбойская шляпа" },
+        { icon: "fas fa-heart", name: "❤️ Всеобщий любимец", desc: "Достигните 10 сердец с каждым жителем.", reward: "Награда: волшебный скипетр" },
+        { icon: "fas fa-dragon", name: "⚔️ Истребитель монстров", desc: "Выполните все задания от Гильдии искателей приключений.", reward: "Награда: кольцо истребления" },
+        { icon: "fas fa-hammer", name: "🏠 Мастер ремесленник", desc: "Создайте все предметы в игре (каждого по разу).", reward: "Награда: золотая кирка" },
+        { icon: "fas fa-star", name: "⭐ Совершенство", desc: "Достигните 100% завершения игры.", reward: "Статуя истинного совершенства" },
+        { icon: "fas fa-crown", name: "👑 Меценат", desc: "Выкупите все улучшения у Джоджа (альтернативный путь).", reward: "Автомат с газировкой" }
+    ];
+
+    const fortunes = [
+        "✨ Сажайте чернику летом — она даёт 3 ягоды за раз!",
+        "💰 В первый год лучше всего сажать картофель и клубнику.",
+        "🐟 Лучшее место для рыбалки в начале игры — океан перед домом Вилли.",
+        "🎁 Подарите аметист Абигейл — она будет в восторге!",
+        "🌲 Собирайте дикоросы каждый день — они бесплатные и прибыльные.",
+        "⚔️ В шахтах сначала качайте боевые навыки — выживание важнее руды.",
+        "🏠 Постройте силосную башню до покупки животных.",
+        "🐄 Марни продаёт сено — покупайте его до зимы, когда трава не растёт.",
+        "🍳 Готовьте блюда — они дают полезные баффы к навыкам.",
+        "💎 Радужный осколок — самый редкий камень. Не продавайте его!",
+        "🎣 Ловите легендарную рыбу в дождливую погоду.",
+        "🌿 Древние семена лучше всего сажать в теплице — они дают прибыль круглый год.",
+        "🐖 Свиньи выкапывают трюфели — это один из самых прибыльных способов заработка.",
+        "📺 Смотрите телевизор каждое утро — там прогноз погоды и рецепты.",
+        "🏆 Для достижения «Поликультура» удобно использовать теплицу.",
+        "💖 Высокое качество подарков даёт больше очков дружбы.",
+        "🎣 Форелевый турнир — отличный способ получить редкие предметы.",
+        "🪙 Золотые грецкие орехи на Имбирном острове очень важны.",
+        "🌋 Подземелье вулкана — лучший источник иридия.",
+        "🐔 Автосборщик в курятнике сэкономит ваше время."
+    ];
+
+    function getRandomFortune() {
+        const randomIndex = Math.floor(Math.random() * fortunes.length);
+        const fortuneText = document.getElementById("fortuneText");
+        fortuneText.style.opacity = "0";
+        setTimeout(() => {
+            fortuneText.innerHTML = '<i class="fas fa-star"></i> ' + fortunes[randomIndex];
+            fortuneText.style.opacity = "1";
+        }, 150);
+    }
+
+    // Рендер секретов и достижений
+    function renderSecrets() {
+        const container = document.getElementById("secrets");
+        if (!container) return;
+        container.innerHTML = secretsData.map(item => `
+            <div class="card">
+                <div class="card-header" onclick="this.classList.toggle('active'); this.nextElementSibling.classList.toggle('show');">
+                    <div class="card-icon"><i class="${item.icon}"></i></div>
+                    <h3>${item.name}</h3>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="card-content">
+                    <div class="detail-row">${item.detailRow || ''}</div>
+                    <div class="gift-list"><strong>🔮 Секрет:</strong> ${item.desc}</div>
+                    <div class="image-slot" data-name="${item.name}"><span>📸 Фото к секрету</span></div>
+                </div>
+            </div>
+        `).join('');
+        attachImageSlotsToSecrets();
+    }
+
+    function renderAchievements() {
+        const container = document.getElementById("achievements");
+        if (!container) return;
+        container.innerHTML = achievementsData.map(item => `
+            <div class="card">
+                <div class="card-header" onclick="this.classList.toggle('active'); this.nextElementSibling.classList.toggle('show');">
+                    <div class="card-icon"><i class="${item.icon}"></i></div>
+                    <h3>${item.name}</h3>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <div class="card-content">
+                    <div class="gift-list"><strong>🏆 Достижение:</strong> ${item.desc}</div>
+                    <div class="gift-list"><strong>🎁 Награда:</strong> ${item.reward}</div>
+                    <div class="image-slot" data-name="${item.name}"><span>📸 Фото достижения</span></div>
+                </div>
+            </div>
+        `).join('');
+        attachImageSlotsToAchievements();
+    }
+
+    function attachImageSlotsToSecrets() {
+        const savedPhotos = JSON.parse(localStorage.getItem("stardew_photos") || "{}");
+        document.querySelectorAll('#secrets .image-slot').forEach(slot => {
+            slot.onclick = (e) => {
+                e.stopPropagation();
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = 'image/*';
+                input.onchange = (event) => {
+                    const file = event.target.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = (ev) => {
+                            const img = document.createElement('img');
+                            img.src = ev.target.result;
+                            slot.innerHTML = '';
+                            slot.appendChild(img);
+                            const label = document.createElement('span');
+                            label.innerText = '📸 ваше фото';
+                            label.style.fontSize = '0.7rem';
+                            slot.appendChild(label);
+                            const photos = JSON.parse(localStorage.getItem("stardew_photos") || "{}");
+                            photos["secrets"] = photos["secrets"] || {};
+                            photos["secrets"][slot.dataset.name] = ev.target.result;
+                            localStorage.setItem("stardew_photos", JSON.stringify(photos));
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                };
+                input.click();
+            };
+        });
+        if (savedPhotos["secrets"]) {
+            for (let name in savedPhotos["secrets"]) {
+                const slot = document.querySelector(`#secrets .image-slot[data-name="${name}"]`);
+                if (slot && slot.children.length === 1 && slot.children[0].tagName !== 'IMG') {
+                    const img = document.createElement('img');
+                    img.src = savedPhotos["secrets"][name];
+                    slot.innerHTML = '';
+                    slot.appendChild(img);
+                    const label = document.createElement('span');
+                    label.innerText = '📸 ваше фото';
+                    label.style.fontSize = '0.7rem';
+                    slot.appendChild(label);
+                }
+            }
+        }
+    }
+
+    function attachImageSlotsToAchievements() {
+        const savedPhotos = JSON.parse(localStorage.getItem("stardew_photos") || "{}");
+        document.querySelectorAll('#achievements .image-slot').forEach(slot => {
+            slot.onclick = (e) => {
+                e.stopPropagation();
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = 'image/*';
+                input.onchange = (event) => {
+                    const file = event.target.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = (ev) => {
+                            const img = document.createElement('img');
+                            img.src = ev.target.result;
+                            slot.innerHTML = '';
+                            slot.appendChild(img);
+                            const label = document.createElement('span');
+                            label.innerText = '📸 ваше фото';
+                            label.style.fontSize = '0.7rem';
+                            slot.appendChild(label);
+                            const photos = JSON.parse(localStorage.getItem("stardew_photos") || "{}");
+                            photos["achievements"] = photos["achievements"] || {};
+                            photos["achievements"][slot.dataset.name] = ev.target.result;
+                            localStorage.setItem("stardew_photos", JSON.stringify(photos));
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                };
+                input.click();
+            };
+        });
+        if (savedPhotos["achievements"]) {
+            for (let name in savedPhotos["achievements"]) {
+                const slot = document.querySelector(`#achievements .image-slot[data-name="${name}"]`);
+                if (slot && slot.children.length === 1 && slot.children[0].tagName !== 'IMG') {
+                    const img = document.createElement('img');
+                    img.src = savedPhotos["achievements"][name];
+                    slot.innerHTML = '';
+                    slot.appendChild(img);
+                    const label = document.createElement('span');
+                    label.innerText = '📸 ваше фото';
+                    label.style.fontSize = '0.7rem';
+                    slot.appendChild(label);
+                }
+            }
+        }
+    }
+
+    // Добавляем рендер новых разделов
+    renderSecrets();
+    renderAchievements();
+let currentUser = null;
+    let users = JSON.parse(localStorage.getItem("stardew_users") || '{"admin":{"password":"admin123","isAdmin":true}}');
+    let comments = JSON.parse(localStorage.getItem("stardew_comments") || '[]');
+
+    function saveUsers() { localStorage.setItem("stardew_users", JSON.stringify(users)); }
+    function saveComments() { localStorage.setItem("stardew_comments", JSON.stringify(comments)); }
+
+    function register(username, password) {
+        if (!username || !password) { alert("Заполните все поля"); return false; }
+        if (users[username]) { alert("Пользователь уже существует"); return false; }
+        users[username] = { password: password, isAdmin: false };
+        saveUsers();
+        alert("Регистрация успешна! Теперь войдите.");
+        return true;
+    }
+
+    function loginUser(username, password) {
+        if (!username || !password) { alert("Введите имя и пароль"); return false; }
+        if (users[username] && users[username].password === password) {
+            currentUser = { username: username, isAdmin: users[username].isAdmin || false };
+            localStorage.setItem("stardew_current_user", JSON.stringify({ username: username, password: password }));
+            updateAuthUI();
+            renderComments();
+            renderAll();
+            alert("Добро пожаловать, " + username + "!");
+            return true;
+        }
+        alert("Неверное имя пользователя или пароль");
+        return false;
+    }
+
+    function logoutUser() {
+        currentUser = null;
+        localStorage.removeItem("stardew_current_user");
+        updateAuthUI();
+        renderComments();
+        renderAll();
+    }
+
+    function addComment() {
+        if (!currentUser) { alert("Войдите, чтобы оставить комментарий"); return; }
+        const text = document.getElementById("commentText").value.trim();
+        if (!text) { alert("Введите текст комментария"); return; }
+        comments.unshift({
+            author: currentUser.username,
+            authorIsAdmin: currentUser.isAdmin,
+            text: text,
+            date: new Date().toLocaleString()
+        });
+        saveComments();
+        renderComments();
+        document.getElementById("commentText").value = "";
+    }
+
+    function deleteComment(index) {
+        if (!currentUser || !currentUser.isAdmin) return;
+        comments.splice(index, 1);
+        saveComments();
+        renderComments();
+    }
+
+    function renderComments() {
+        const container = document.getElementById("commentsList");
+        if (!container) return;
+        if (comments.length === 0) {
+            container.innerHTML = '<p style="text-align:center; color:#8fa3a3;">✨ Пока нет комментариев. Будьте первым! ✨</p>';
+            return;
+        }
+        container.innerHTML = comments.map((c, i) => `
+            <div class="comment-item">
+                <div class="comment-author">
+                    <span><i class="fas ${c.authorIsAdmin ? 'fa-crown' : 'fa-user'}"></i> ${c.author} ${c.authorIsAdmin ? '<span class="admin-badge">Админ</span>' : ''}</span>
+                    <span class="comment-date"><i class="far fa-clock"></i> ${c.date}</span>
+                    ${currentUser && currentUser.isAdmin ? `<button onclick="deleteComment(${i})" style="background:#c2496b; border:none; color:white; border-radius:20px; padding:2px 12px; margin-left:10px; cursor:pointer;">🗑 Удалить</button>` : ''}
+                </div>
+                <div class="comment-text">${escapeHtml(c.text)}</div>
+            </div>
+        `).join('');
+    }
+
+    function escapeHtml(text) {
+        return text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function updateAuthUI() {
+        const authForm = document.getElementById("authFormContainer");
+        const loginForm = document.getElementById("loginFormContainer");
+        const userInfo = document.getElementById("userInfoContainer");
+        const commentForm = document.getElementById("commentFormArea");
+        const commentMsg = document.getElementById("commentLoginMsg");
+        const adminPanel = document.getElementById("adminPanel");
+        
+        if (currentUser) {
+            authForm.style.display = "none";
+            loginForm.style.display = "none";
+            userInfo.style.display = "block";
+            document.getElementById("currentUserName").innerHTML = currentUser.username + (currentUser.isAdmin ? ' <span class="admin-badge"><i class="fas fa-crown"></i> Администратор</span>' : '');
+            commentForm.style.display = "block";
+            commentMsg.style.display = "none";
+            if (adminPanel) adminPanel.style.display = currentUser.isAdmin ? "block" : "none";
+        } else {
+            authForm.style.display = "block";
+            loginForm.style.display = "none";
+            userInfo.style.display = "none";
+            commentForm.style.display = "none";
+            commentMsg.style.display = "block";
+            if (adminPanel) adminPanel.style.display = "none";
+        }
+    }
+
+    // Обработчики кнопок
+    document.getElementById("registerBtn").onclick = () => {
+        const login = document.getElementById("regLogin").value.trim();
+        const password = document.getElementById("regPassword").value.trim();
+        register(login, password);
+    };
+    document.getElementById("showLoginBtn").onclick = () => {
+        document.getElementById("authFormContainer").style.display = "none";
+        document.getElementById("loginFormContainer").style.display = "block";
+    };
+    document.getElementById("showRegBtn").onclick = () => {
+        document.getElementById("authFormContainer").style.display = "block";
+        document.getElementById("loginFormContainer").style.display = "none";
+    };
+    document.getElementById("loginBtn").onclick = () => {
+        const login = document.getElementById("loginLogin").value.trim();
+        const password = document.getElementById("loginPassword").value.trim();
+        loginUser(login, password);
+    };
+    document.getElementById("logoutBtn").onclick = () => { logoutUser(); };
+    document.getElementById("submitCommentBtn").onclick = () => { addComment(); };
+
+    // Проверяем сохранённого пользователя при загрузке
+    const savedUser = localStorage.getItem("stardew_current_user");
+    if (savedUser) {
+        try {
+            const saved = JSON.parse(savedUser);
+            if (users[saved.username] && users[saved.username].password === saved.password) {
+                currentUser = { username: saved.username, isAdmin: users[saved.username].isAdmin || false };
+            }
+        } catch(e) {}
+    }
+    updateAuthUI();
+    renderComments();
+
+    // ========== ОСНОВНЫЕ ФУНКЦИИ САЙТА ==========
+    function loadData() {
+        if (dataStore.bachelorettes) {
+            let lea = dataStore.bachelorettes.find(i => i.name === "Лея");
+            if (lea) lea.icon = "fas fa-sculpture";
+        }
+        if (dataStore.friends) {
+            let prof = dataStore.friends.find(i => i.name === "Профессор Улиткинс");
+            if (prof) prof.icon = "fas fa-user-graduate";
+        }
+    }
+
+    function saveData() { localStorage.setItem("stardew_admin_data", JSON.stringify(dataStore)); }
+
+    function createCard(item, categoryId) {
+        const imageHtml = item.img ? `<div class="preview-img"><img src="${item.img}" alt="${item.name}" onclick="openModal('${item.img}')"></div>` : '<div class="image-slot">📸 Нет фото</div>';
+        
+        return `<div class="card" data-category="${categoryId}" data-name="${(item.name || '').replace(/['"]/g, '')}">
+            <div class="card-header" onclick="this.classList.toggle('active'); this.nextElementSibling.classList.toggle('show');">
+                <div class="card-icon"><i class="${item.icon || 'fas fa-question'}"></i></div>
+                <h3>${item.name || 'Без названия'}</h3>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="card-content">
+                <div class="detail-row">${item.detailRow || ''}</div>
+                ${imageHtml}
+                <div class="gift-list"><strong>📦 Описание:</strong> ${item.desc || ''}</div>
+                ${item.gift ? `<div class="gift-list"><strong>❤️ Особенности:</strong> ${item.gift}</div>` : ''}
+                ${currentUser && currentUser.isAdmin ? '<button class="delete-item-btn">🗑 Удалить</button>' : ''}
+            </div>
+        </div>`;
+    }
+
+    function renderAll() {
+        for (let cat in dataStore) {
+            let container = document.getElementById(cat);
+            if (container) {
+                container.innerHTML = dataStore[cat].map(item => createCard(item, cat)).join('');
+                attachEventsToCategory(cat);
+            }
+        }
+    }
+
+    function attachEventsToCategory(category) {
+        // УДАЛЕНИЕ объектов (только для админа)
+        document.querySelectorAll(`.card[data-category="${category}"] .delete-item-btn`).forEach(btn => {
+            if (currentUser && currentUser.isAdmin) {
+                btn.onclick = (e) => {
+                    e.stopPropagation();
+                    let card = btn.closest('.card');
+                    let name = card.dataset.name;
+                    if (confirm(`Удалить "${name}"?`)) {
+                        dataStore[category] = dataStore[category].filter(i => i.name !== name);
+                        saveData();
+                        renderAll();
+                        updateAdminList();
+                    }
+                };
+            }
+        });
+        
+        // ФОТО
+        document.querySelectorAll(`.image-slot[data-category="${category}"]`).forEach(slot => {
+            const newSlot = slot.cloneNode(true);
+            slot.parentNode.replaceChild(newSlot, slot);
+            
+            newSlot.onclick = (e) => {
+                e.stopPropagation();
+                e.preventDefault();
+                
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = 'image/*';
+                
+                input.onchange = (event) => {
+                    const file = event.target.files[0];
+                    if (!file) return;
+                    
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                        const img = document.createElement('img');
+                        img.src = ev.target.result;
+                        img.style.width = '100%';
+                        img.style.borderRadius = '20px';
+                        img.style.objectFit = 'cover';
+                        img.style.maxHeight = '130px';
+                        
+                        newSlot.innerHTML = '';
+                        newSlot.appendChild(img);
+                        
+                        const label = document.createElement('span');
+                        label.innerText = '📸 ваше фото';
+                        label.style.fontSize = '0.7rem';
+                        label.style.marginTop = '5px';
+                        newSlot.appendChild(label);
+                        
+                        let photos = JSON.parse(localStorage.getItem("stardew_photos") || "{}");
+                        if (!photos[category]) photos[category] = {};
+                        photos[category][newSlot.dataset.name] = ev.target.result;
+                        localStorage.setItem("stardew_photos", JSON.stringify(photos));
+                    };
+                    reader.readAsDataURL(file);
+                };
+                input.click();
+            };
+        });
+        
+        // ВОССТАНОВЛЕНИЕ фото
+        let savedPhotos = JSON.parse(localStorage.getItem("stardew_photos") || "{}");
+        if (savedPhotos[category]) {
+            for (let name in savedPhotos[category]) {
+                let slot = document.querySelector(`.image-slot[data-category="${category}"][data-name="${name}"]`);
+                if (slot && slot.children.length === 1 && slot.children[0].tagName !== 'IMG') {
+                    const img = document.createElement('img');
+                    img.src = savedPhotos[category][name];
+                    img.style.width = '100%';
+                    img.style.borderRadius = '20px';
+                    img.style.objectFit = 'cover';
+                    img.style.maxHeight = '130px';
+                    slot.innerHTML = '';
+                    slot.appendChild(img);
+                    const label = document.createElement('span');
+                    label.innerText = '📸 ваше фото';
+                    label.style.fontSize = '0.7rem';
+                    label.style.marginTop = '5px';
+                    slot.appendChild(label);
+                }
+            }
+        }
+    }
+
+    function updateAdminList() {
+        let category = document.getElementById("adminCategory").value;
+        let listDiv = document.getElementById("adminList");
+        if (!dataStore[category]) { listDiv.innerHTML = "<span>Нет объектов</span>"; return; }
+        listDiv.innerHTML = dataStore[category].map(item => `<div class="admin-item" data-cat="${category}" data-name="${item.name}">
+            <i class="${item.icon || 'fas fa-user'}"></i> ${item.name}
+            <button class="admin-edit-btn">✏️</button>
+            <button class="admin-del-btn">❌</button>
+        </div>`).join('');
+        
+        document.querySelectorAll('.admin-edit-btn').forEach(btn => {
+            btn.onclick = (e) => {
+                let div = btn.closest('.admin-item');
+                let cat = div.dataset.cat;
+                let name = div.dataset.name;
+                let item = dataStore[cat].find(i => i.name === name);
+                if (item) {
+                    document.getElementById("adminName").value = item.name;
+                    document.getElementById("adminIcon").value = item.icon || 'fas fa-user';
+                    document.getElementById("adminDesc").value = item.desc || '';
+                    document.getElementById("adminGift").value = item.gift || '';
+                    document.getElementById("adminDetailRow").value = item.detailRow || '';
+                    document.getElementById("adminCategory").value = cat;
+                    window.editTarget = { cat, oldName: name };
+                }
+            };
+        });
+        
+        document.querySelectorAll('.admin-del-btn').forEach(btn => {
+            btn.onclick = (e) => {
+                let div = btn.closest('.admin-item');
+                let cat = div.dataset.cat;
+                let name = div.dataset.name;
+                if (confirm(`Удалить "${name}"?`)) {
+                    dataStore[cat] = dataStore[cat].filter(i => i.name !== name);
+                    saveData();
+                    renderAll();
+                    updateAdminList();
+                }
+            };
+        });
+    }
+
+    document.getElementById("adminAddBtn").onclick = () => {
+        let name = document.getElementById("adminName").value.trim();
+        if (!name) return alert("Введите название");
+        let icon = document.getElementById("adminIcon").value.trim() || "fas fa-user";
+        let desc = document.getElementById("adminDesc").value;
+        let gift = document.getElementById("adminGift").value;
+        let detailRow = document.getElementById("adminDetailRow").value;
+        let category = document.getElementById("adminCategory").value;
+        if (!dataStore[category]) dataStore[category] = [];
+        if (window.editTarget) {
+            let idx = dataStore[category].findIndex(i => i.name === window.editTarget.oldName);
+            if (idx !== -1) dataStore[category][idx] = { name, icon, desc, gift, detailRow };
+            window.editTarget = null;
+        } else {
+            if (dataStore[category].some(i => i.name === name)) return alert("Уже есть");
+            dataStore[category].push({ name, icon, desc, gift, detailRow });
+        }
+        saveData();
+        renderAll();
+        updateAdminList();
+        document.getElementById("adminName").value = '';
+        document.getElementById("adminDesc").value = '';
+        document.getElementById("adminGift").value = '';
+        document.getElementById("adminDetailRow").value = '';
+        document.getElementById("adminIcon").value = "fas fa-user";
+    };
+
+    document.getElementById("adminSaveAllBtn").onclick = () => { saveData(); alert("Все данные сохранены!"); };
+    document.getElementById("adminResetBtn").onclick = () => {
+        if (confirm("Сбросить все данные? Фото останутся.")) {
+            localStorage.removeItem("stardew_admin_data");
+            location.reload();
+        }
+    };
+    document.getElementById("adminCategory").addEventListener("change", updateAdminList);
+
+    function openModal(imgSrc) {
+        let modal = document.getElementById('imageModal');
+        if (!modal) {
+            modal = document.createElement('div');
+            modal.id = 'imageModal';
+            modal.className = 'modal';
+            modal.innerHTML = '<span class="close-modal">&times;</span><img class="modal-content" id="modalImg">';
+            document.body.appendChild(modal);
+            modal.querySelector('.close-modal').onclick = () => modal.style.display = 'none';
+            modal.onclick = () => modal.style.display = 'none';
+        }
+        const modalImg = modal.querySelector('#modalImg');
+        modalImg.src = imgSrc;
+        modal.style.display = 'block';
+    }
+
+    loadData();
+    renderAll();
+    updateAdminList();
+</script>
+
+            
